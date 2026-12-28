@@ -46,7 +46,7 @@ export function createApp({ dist = DIST, middleware } = {}) {
   const files = existsSync(dist)
     ? sirv(dist, {
         single: true,
-        gzip: false,
+        gzip: true, // the build makes the compressed files
         etag: true,
         setHeaders(res, p) {
           res.setHeader(

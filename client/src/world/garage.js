@@ -83,6 +83,7 @@ export class Garage {
     for (const x of [-3.1, 0, 3.1]) {
       const m = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.08, 10.5), white);
       m.position.set(x, 4.9, 0);
+      this.mirror.hide.push(m);
       this.scene.add(m);
     }
     for (const [x, h] of [
@@ -155,8 +156,8 @@ export class Garage {
     this.enter = 0;
   }
   /** Where the free part of the screen is: x, y from -1 to 1. */
-  frameFor({ x = 0, y = 0, far = 7.2 }) {
-    this.shift = { x, y, far };
+  frameFor({ x = 0, y = 0, far = 7.2, tall = 0.44 }) {
+    this.shift = { x, y, far, tall }; // tall: how high the car stands on a phone held upright
   }
   spin(dx) {
     this.turn -= dx * 0.008;
@@ -173,9 +174,9 @@ export class Garage {
       this.car.materials.paint.color.lerp(this.goal, Math.min(1, dt * 7));
       this.car.lights(true, 0);
     }
-    const s = this.shift,
-      tall = camera.aspect < 0.9,
-      far = s.far * (tall ? 1.38 : 1);
+    const tall = camera.aspect < 0.9,
+      s = tall ? { x: 0, y: this.shift.tall } : this.shift,
+      far = tall ? 7.2 * Math.max(1, 0.93 / camera.aspect) : this.shift.far;
     this.eye ??= { ...s, far };
     for (const [k, v] of [
       ['x', s.x],
@@ -188,7 +189,7 @@ export class Garage {
       reach = Math.tan((camera.fov * Math.PI) / 360) * e.far;
     camera.fov = 38;
     const side = new THREE.Vector3(Math.cos(a), 0, -Math.sin(a)),
-      pos = new THREE.Vector3(Math.sin(a) * e.far, 1.75, Math.cos(a) * e.far),
+      pos = new THREE.Vector3(Math.sin(a) * e.far, 1.75 * (e.far / 7.2) ** 0.8, Math.cos(a) * e.far),
       goal = new THREE.Vector3(0, 0.56, 0);
     const move = side.multiplyScalar(-e.x * reach * camera.aspect).add(new THREE.Vector3(0, -e.y * reach, 0));
     goal.add(move);

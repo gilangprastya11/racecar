@@ -1,4 +1,4 @@
-.hud {
+#ui > .hud {
   position: absolute;
   inset: 0;
   overflow: hidden;

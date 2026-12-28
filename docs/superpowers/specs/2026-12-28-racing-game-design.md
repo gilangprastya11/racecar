@@ -29,7 +29,7 @@ Cars that look like boxes or five times the same car; a slideshow on a phone; ot
 | Id | Kind | Character |
 | --- | --- | --- |
 | wedge | 80s wedge, big wing, louvres | V12, rear drive, loves to slide |
-| viper-like name avoided: `strada` | mid-engine V10 | balanced, sharp in corners |
+| `strada` | mid-engine V10 | balanced, sharp in corners |
 | `granturo` | long-nose V12 GT, front engine | stable, high top speed |
 | `titan` | hypercar, quad turbo | heaviest, fastest, four-wheel drive |
 | `volt` | electric hypercar | instant pull, no gears, lower top speed |

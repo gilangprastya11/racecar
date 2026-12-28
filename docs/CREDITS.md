@@ -1,0 +1,15 @@
+# Credits
+
+Everything the game loads may be used freely. The car designs, names, tracks and buildings were made for this game; no real makers or circuits are used.
+
+| What | From | Licence |
+| --- | --- | --- |
+| Skies, ground textures, rocks, trees and plants | [Poly Haven](https://polyhaven.com) (which ones: `tools/assets/sources.js`) | CC0 |
+| Engines, tyres, crashes, rain, wind, sea, birds, crowd | USC Sound Effects Library on [archive.org](https://archive.org) (which ones: `tools/sound-sources.js`) | CC0 |
+| Lettering: Saira, Archivo | [Fontsource](https://fontsource.org) | SIL Open Font License 1.1 |
+| 3D engine | [three.js](https://threejs.org) | MIT |
+| QR codes | [node-qrcode](https://github.com/soldair/node-qrcode) | MIT |
+
+## Techniques
+
+Read in [MengTo's skill library](https://github.com/MengTo/Skills/tree/main/agent-skills) while building: model-procedural-3d-cars, build-lens-raindrops, build-japanese-driving-towns, build-custom-car-garages, build-mobile-threejs-games, optimize-threejs-games, create-game-vfx, build-game-camera-controls, build-game-audio-feedback, test-playable-web-games and others.

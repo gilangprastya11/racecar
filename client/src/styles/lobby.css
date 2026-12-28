@@ -10,6 +10,7 @@
   padding: 18px;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scroll-padding-bottom: 88px; /* room for the button that stays at the bottom */
   border-radius: 8px;
   background: var(--plate);
 }
@@ -184,19 +185,21 @@ td small {
     display: flex;
     flex-direction: column;
     gap: 16px;
-    padding: 33dvh 0 0;
+    padding: 38dvh 0 0;
+    scroll-padding-bottom: 100px;
     overflow-y: auto;
     pointer-events: auto;
   }
   [data-screen='lobby'] #ui::before {
     content: '';
     position: absolute;
-    inset: 30dvh 0 auto;
+    inset: 33dvh 0 auto;
     height: 200px;
     background: linear-gradient(transparent, rgb(11 12 16 / 0.8));
   }
   [data-screen='lobby'] section.car {
     position: relative;
+    left: 0;
     width: auto;
     padding: 0 var(--right) 0 var(--left);
   }

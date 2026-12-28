@@ -14,7 +14,7 @@ export function podium() {
     win = r.rows[0],
     mine = r.rows.find((x) => x.id === S.you),
     fastest = Math.min(...r.rows.map((x) => x.best ?? Infinity));
-  T.garage?.frameFor({ x: -0.34, y: 0.02, far: 7.6 });
+  T.garage?.frameFor({ x: -0.34, y: 0.02, far: 7.6, tall: 0.62 });
   showCar(win.car, win.paint, win.name); // the winner's car
   const back = () => {
     showCar();

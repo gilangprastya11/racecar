@@ -1,0 +1,61 @@
+# Apex Five
+
+Supercar racing in the browser for up to five people. One person creates a room, the others join with a six-digit PIN, a link or a QR code. Bots fill empty places, and you can race alone.
+
+![Racing through the rain on Neon Mile](docs/pictures/neon.jpg)
+
+## Five tracks
+
+| | |
+| --- | --- |
+| ![Neon Mile](docs/pictures/neon.jpg) **Neon Mile**, a city at night in heavy rain | ![Maple Pass](docs/pictures/touge.jpg) **Maple Pass**, a mountain road in autumn |
+| ![Costa Alta](docs/pictures/cliffs.jpg) **Costa Alta**, cliffs above the sea | ![Red Canyon](docs/pictures/canyon.jpg) **Red Canyon**, desert dust at golden hour |
+| ![Aurora Ridge](docs/pictures/alps.jpg) **Aurora Ridge**, snow under northern lights | |
+
+The road is different on each: wet tarmac slides, snow slides more, and sand beside the road slows you down.
+
+## Five cars
+
+| Car | Engine | Character |
+| --- | --- | --- |
+| Vantora GT-S | V12 | 1980s wedge, loves to drift |
+| Corsari Strada | V10 | grips best in corners |
+| Aurelio 812 Lungo | V12 in front | long nose, wide slides |
+| Ravager W16 | W16, four turbos | highest top speed |
+| Ion Kestrel | four electric motors | fastest away from the line |
+
+## Run it
+
+Needs Node 20 or newer.
+
+    npm install
+    npm run build
+    npm start
+
+Open http://localhost:3000.
+
+| Where your friends are | What to do |
+| --- | --- |
+| Same wifi | They scan the QR code in the room. If Windows asks, allow Node through the firewall on private networks. |
+| Anywhere else | Run the game on a server that supports WebSockets, one instance, and set `PUBLIC_URL` to its address. Set `TRUST_PROXY=1` only behind a proxy you trust. |
+
+## Controls
+
+| | Keyboard | Gamepad | Phone |
+| --- | --- | --- | --- |
+| Steer | A D or left right | left stick | slide the left thumb |
+| Gas, brake | W S or up down | right, left trigger | gas by itself, brake button |
+| Handbrake | Space | A | curved arrow |
+| Camera | C | Y | camera button |
+| Back on the road | R | X | round arrow |
+| Look back | Q | left bumper | |
+| Horn | H | B | |
+| Menu | Esc | Start | menu button |
+
+To drift, turn in, tap the handbrake, then keep the gas down and steer the other way. Driving close behind another car makes you faster.
+
+Settings has picture quality, less camera motion, a gas pedal for phones, and arrow buttons for steering.
+
+## For developers
+
+`docs/CODE.md` explains where everything is. `npm test` checks physics, tracks, races and rooms; `npm run test:e2e` plays the game in Chrome on PC and phone sizes. Sources and licences are in `docs/CREDITS.md`.

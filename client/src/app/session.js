@@ -114,6 +114,12 @@ async function enterRace(race) {
     quit();
   }
 }
+/** Alone, the menu stops the race. With others it goes on. */
+function hold(on) {
+  if (!net.solo || !T.play) return;
+  net.solo.paused = T.play.paused = on;
+  sound.hold(on);
+}
 /** Things you do with one key or button during a race. */
 function act(name) {
   const { play } = T;
@@ -123,10 +129,10 @@ function act(name) {
   else if (name === 'honk') net.send({ k: 'honk' });
   else if (name === 'menu' && !$('dialog')) {
     controls.off = true;
-    if (net.solo) net.solo.paused = true;
+    hold(true);
     raceMenu(() => {
       controls.off = false;
-      if (net.solo) net.solo.paused = false;
+      hold(false);
     });
   }
 }

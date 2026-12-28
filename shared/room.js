@@ -1,5 +1,10 @@
 // One room: people, settings, and the running race.
 // The server keeps one for every PIN; the browser runs its own for racing alone.
+//
+// Messages are JSON with a kind k.
+// From a device: host/join (first message, handled by the server), me (car, paint), cfg, start, ready (loaded),
+//   st (state of the own car), honk, ping, lobby, kick, leave.
+// To a device: welcome, room, race (a race begins), s (all cars, and events), result, honk, notice, pong, error, kicked, replaced.
 import { ARENAS } from './arenas.js';
 import { CARS, CAR_IDS } from './cars.js';
 import { LEVELS } from './bots.js';

@@ -14,6 +14,7 @@
   transform: translateX(-50%);
 }
 .touchpad {
+  pointer-events: none;
   position: absolute;
   inset: 0;
   touch-action: none;
@@ -53,6 +54,10 @@
 }
 .ring.held {
   border-color: var(--paper);
+}
+.pedal,
+.small-key {
+  pointer-events: auto;
 }
 .arrows {
   position: absolute;

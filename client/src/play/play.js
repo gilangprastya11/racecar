@@ -172,6 +172,7 @@ export class Play {
   // ------------------------------------------------------------- every frame
   /** Returns the pose of your car. */
   frame(dt) {
+    if (this.paused) return this._draw(0);
     const t = this.waiting ? -COUNTDOWN : this.clock.t,
       held = t < 0,
       { own, stage, controls, hud, sound } = this;
@@ -238,9 +239,15 @@ export class Play {
       cars: [...poses].map(([id, q]) => ({ id, car: this.entries.get(id).car, pose: q, own: id === this.you })),
       held,
     });
-    const view = own && this.views.get(own.id);
-    stage.render(dt, view ? { at: view.group.position.clone().setY(p.y + 0.35), hide: [view.group] } : null);
+    this._draw(dt);
     return p;
+  }
+  _draw(dt) {
+    const view = this.own && this.views.get(this.own.id);
+    this.stage.render(
+      dt,
+      view ? { at: view.group.position.clone().setY(view.group.position.y + 0.8), hide: [view.group] } : null,
+    );
   }
   _camera(dt, t, p) {
     const { cam, own } = this,

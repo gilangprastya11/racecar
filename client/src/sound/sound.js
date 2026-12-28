@@ -39,6 +39,11 @@ class Sound {
   volume(v) {
     this.master?.gain.setTargetAtTime(v, this.ctx.currentTime, 0.02);
   }
+  /** The race stands still. */
+  hold(on) {
+    if (on) this.ctx?.suspend();
+    else this.ctx?.resume();
+  }
   async start(arena) {
     this.unlock();
     this.stop();

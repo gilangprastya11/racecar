@@ -138,6 +138,10 @@ section.car {
   display: grid;
   gap: 18px;
 }
+.alone > .btn.go {
+  position: sticky;
+  bottom: -4px;
+}
 
 .arenas {
   display: grid;

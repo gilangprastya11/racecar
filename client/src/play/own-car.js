@@ -68,7 +68,7 @@ export class OwnCar {
       if (b.hit > this.bump)
         this._bumped(
           b.hit,
-          b.x - Math.cos(b.yaw) * -Math.sign(b.lat) * 0.95,
+          b.x + Math.cos(b.yaw) * Math.sign(b.lat) * 0.95,
           b.z - Math.sin(b.yaw) * Math.sign(b.lat) * 0.95,
         );
       if (this.ghost <= 0 && !held)

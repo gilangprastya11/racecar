@@ -31,7 +31,7 @@ let car = null,
 export function lobby() {
   const r = S.room,
     host = hosting();
-  T.garage?.frameFor({ x: -0.3, y: 0.16, far: 8.4 });
+  T.garage?.frameFor({ x: innerHeight < 500 ? -0.46 : -0.3, y: 0.16, far: innerHeight < 500 ? 9.6 : 8.4, tall: 0.6 });
   if (forPin !== r.pin || !car) {
     forPin = r.pin;
     car = carPicker((id, paint) => net.send({ k: 'me', car: id, paint }));

@@ -104,7 +104,7 @@ export function raceMenu(closed) {
               raceAlone({ arena: S.room.cfg.arena, laps: S.room.cfg.laps, level: S.room.cfg.level });
             })
           : hosting()
-            ? btn('Stop the race for everybody', () => {
+            ? btn('End race for all', () => {
                 close();
                 net.send({ k: 'lobby' });
               })
