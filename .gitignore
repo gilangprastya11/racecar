@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+shots/
+.art/
+.claude/
+__pycache__/
