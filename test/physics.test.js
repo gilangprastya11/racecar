@@ -5,7 +5,7 @@ import { CARS, CAR_IDS } from '../shared/cars.js';
 import { CarBody, STEP } from '../shared/physics/car.js';
 import { touch } from '../shared/physics/contact.js';
 import { buildTrack } from '../shared/track.js';
-import { measure } from '../tools/drive.js';
+import { brakes, measure } from '../tools/drive.js';
 
 const between = (v, a, b, what) => assert.ok(v >= a && v <= b, `${what}: ${v.toFixed(2)} is not between ${a} and ${b}`);
 
@@ -26,6 +26,21 @@ for (const spec of Object.values(CARS))
       assert.ok(m.after < 0.08, `${name}: straight again after letting go, not ${m.after.toFixed(2)}`);
       assert.ok(m.lean < 0.35, `${name}: no surprise slide in a steady corner, not ${m.lean.toFixed(2)}`);
       assert.ok(m.left > 60, `${name}: keeps rolling, ${m.left.toFixed(0)} km/h`);
+    }
+  });
+
+for (const spec of Object.values(CARS))
+  test(`${spec.id}: the brakes never lock the wheels, and it still steers`, () => {
+    for (const [name, grip] of [
+      ['dry', 1],
+      ['wet', 0.8],
+      ['snow', 0.7],
+    ]) {
+      const m = brakes(spec, grip);
+      assert.ok(m.slide < 2, `${name}: a wheel slides ${m.slide.toFixed(1)} times its best slip`);
+      assert.ok(m.gear > 1, `${name}: first gear at ${m.speed.toFixed(0)} km/h`);
+      assert.ok(m.aside > 2.5, `${name}: steers only ${m.aside.toFixed(1)} m aside while braking`);
+      assert.ok(m.drift < 0.2, `${name}: the tail steps out ${m.drift.toFixed(2)}`);
     }
   });
 

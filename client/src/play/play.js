@@ -86,7 +86,7 @@ export class Play {
     if (stage.probe && this.own) this.views.get(you).model.materials.paint.envMap = stage.probe.target.texture;
     this.sinceSend = 0;
     this.last = null;
-    this.watch = 0;
+    this.watch = null; // whose car you see when you came in during the race
     this.order = [];
     this._order(race.cars.map((c) => [c.id, 0, c.far]));
     world.startLamps(0);
@@ -196,16 +196,14 @@ export class Play {
     for (const [id, r] of this.rivals) poses.set(id, r.pose());
     if (own) poses.set(own.id, own.pose());
     for (const [id, p] of poses) this.views.get(id).update(dt, p);
-    const p = own
-      ? poses.get(own.id)
-      : (poses.get(this.order[this.watch % this.order.length]?.id) ?? poses.values().next().value);
+    const chosen = own?.id ?? this.watch ?? this.order[0]?.id,
+      id = poses.has(chosen) ? chosen : poses.keys().next().value,
+      p = poses.get(id);
     if (!p) return;
     this.pose = p;
-    if (own?.bump > 0.8) {
-      this.views.get(own.id).sparks(own.bumpAt, own.bump);
-      this.cam.hit(own.bump);
-      sound.crash(own.bump);
-    }
+    this.seen = id;
+    if (!own) this._watching(id);
+    if (own?.bump > 0.02) this._bump(dt, own, p);
     this._camera(dt, t, p);
     this.puffs.update(dt);
     this.sparks.update(dt);
@@ -249,6 +247,27 @@ export class Play {
       view ? { at: view.group.position.clone().setY(view.group.position.y + 0.8), hide: [view.group] } : null,
     );
   }
+  _watching(id) {
+    this.watch = id; // stays with this car when somebody overtakes it
+    this.hud.watching(this.entries.get(id).name);
+    if (this.told || this.waiting) return;
+    this.told = true;
+    this.hud.say('You drive in the next race', 6000);
+  }
+  /** Hitting something, or scraping along it. */
+  _bump(dt, own, p) {
+    const hard = own.bump,
+      quick = Math.hypot(p.vx, p.vz),
+      view = this.views.get(own.id);
+    if (hard > 0.8) {
+      view.sparks(own.bumpAt, 10 + hard * 5);
+      this.cam.hit(hard);
+      this.sound.crash(hard);
+    } else if (quick > 10) {
+      view.sparks(own.bumpAt, Math.random() < dt * 60 ? Math.ceil(quick / 14) : 0);
+      this.sound.crash(0.8);
+    }
+  }
   _camera(dt, t, p) {
     const { cam, own } = this,
       spec = own?.spec ?? this.rivals.values().next().value.spec;
@@ -259,9 +278,16 @@ export class Play {
       cam.orbit(dt, p, 2.15 + ((-2.6 - t) / -1.2) * 0.99, { far: 6.2, up: 1.5, part: (t + 2.6) / 1.2 });
     else if (this.finished) {
       this.after += dt;
-      if (this.after < 1.4) cam.update(dt, p, { top: spec.top / 3.6, size: spec.size[2] });
+      if (this.after < 1.4)
+        cam.update(dt, p, { top: spec.top / 3.6, size: spec.size[2], seat: { ahead: 0.9, up: 1.15 } });
       else cam.orbit(dt, p, 2.6 + (this.after - 1.4) * 0.22, { far: 6.8, up: 1.35 });
-    } else cam.update(dt, p, { behind: this.controls.behind, top: spec.top / 3.6, size: spec.size[2] });
+    } else
+      cam.update(dt, p, {
+        seat: this.cam.view === 'bonnet' ? this.views.get(this.seen).bonnet() : null,
+        behind: this.controls.behind,
+        top: spec.top / 3.6,
+        size: spec.size[2],
+      });
   }
   _lamps(t) {
     const n = t < 0 ? Math.max(0, Math.min(5, Math.floor((3.2 + t) / 0.58))) : 0,
@@ -299,8 +325,15 @@ export class Play {
     }
   }
 
+  /** Puts you back on the road. When you only watch: shows the next driver. */
   reset() {
-    if (this.own && !this.finished && this.clock.t > 0) {
+    if (!this.own) {
+      const ids = this.order.map((o) => o.id).filter((id) => this.rivals.has(id));
+      this.watch = ids[(ids.indexOf(this.watch) + 1) % ids.length] ?? null;
+      this.cam.jump();
+      return;
+    }
+    if (!this.finished && this.clock.t > 0) {
       this.own.reset();
       this.cam.jump();
     }

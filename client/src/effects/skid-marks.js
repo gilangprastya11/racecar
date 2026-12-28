@@ -11,7 +11,7 @@ export class SkidMarks {
     this.last = new Map(); // wheel -> where its line ended
     const g = new THREE.BufferGeometry(),
       index = [];
-    for (let i = 0; i < many; i++) index.push(i * 4, i * 4 + 2, i * 4 + 1, i * 4 + 1, i * 4 + 2, i * 4 + 3);
+    for (let i = 0; i < many; i++) index.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 1, i * 4 + 3, i * 4 + 2);
     this.pos = new THREE.BufferAttribute(new Float32Array(many * 12), 3).setUsage(THREE.DynamicDrawUsage);
     this.dark = new THREE.BufferAttribute(new Float32Array(many * 4), 1).setUsage(THREE.DynamicDrawUsage);
     g.setAttribute('position', this.pos);

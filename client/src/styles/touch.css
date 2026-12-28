@@ -137,3 +137,13 @@
     gap: 8px;
   }
 }
+
+/* below the list of drivers, which ends at about 230 px */
+@media (orientation: portrait) {
+  .touch .hud .note {
+    top: max(29%, 238px);
+  }
+  .touch .watching .times {
+    margin-top: -4px;
+  }
+}

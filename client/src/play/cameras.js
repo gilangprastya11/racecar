@@ -35,7 +35,7 @@ export class ChaseCamera {
     if (!this.calm) this.shake = Math.min(1, this.shake + v * 0.07);
   }
   /** p: pose of the car. top: its top speed in metres a second. */
-  update(dt, p, { behind = false, top = 90, size = 4.5 } = {}) {
+  update(dt, p, { behind = false, top = 90, size = 4.5, seat = null } = {}) {
     const v = VIEWS[this.view],
       fast = clamp(Math.abs(p.speed) / top, 0, 1);
     this.t += dt;
@@ -57,8 +57,13 @@ export class ChaseCamera {
     const flip = behind ? -1 : 1,
       sin = Math.sin(this.yaw) * flip,
       cos = Math.cos(this.yaw) * flip,
-      back = behind && v.fixed ? 5.5 : v.back + (size - 4.5) * 0.5 + this.stretch;
-    this.eye.set(p.x - sin * back, this.height + v.up - 0.45, p.z - cos * back);
+      back = behind && v.fixed ? 5.5 : v.fixed ? -seat.ahead : v.back + (size - 4.5) * 0.5 + this.stretch;
+    const up = v.fixed && !behind ? seat.up : v.fixed ? 1.95 : v.up;
+    this.eye.set(
+      p.x - sin * back,
+      this.height + up - 0.45 + (v.fixed && !behind ? Math.sin(p.pitch) * seat.ahead : 0),
+      p.z - cos * back,
+    );
     if (!v.fixed || behind) this._stayInside();
     this.goal.set(
       p.x + sin * v.ahead,

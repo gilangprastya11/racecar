@@ -39,6 +39,11 @@ class Limiter {
     }
     return ++e.n <= this.max;
   }
+  /** Used up already? Asking does not count. */
+  full(key) {
+    const e = this.m.get(key);
+    return !!e && Date.now() <= e.r && e.n > this.max;
+  }
 }
 
 export function createApp({ dist = DIST, middleware } = {}) {
@@ -162,6 +167,8 @@ export function createApp({ dist = DIST, middleware } = {}) {
         enter(room, { ...pickJoin(m), host: true });
       } else if (m.k === 'join') {
         const room = rooms.rooms.get(String(m.pin ?? '').replace(/\D/g, ''));
+        // after too many wrong PINs a right one must not work either, except for people who were in the room
+        if (guesses.full(ip) && !room?.knows(m.token)) return send(ws, { k: 'error', code: 'slow-down' });
         if (!room) {
           const ok = guesses.hit(ip);
           return send(ws, { k: 'error', code: ok ? 'no-room' : 'slow-down' });
@@ -219,6 +226,6 @@ export function createApp({ dist = DIST, middleware } = {}) {
 export function banner(port) {
   const lan = lanAddress();
   console.log(
-    `\n  The race is on\n  This computer   http://localhost:${port}${lan ? `\n  Same wifi       http://${lan}:${port}` : ''}\n  Play over the internet: npm run share\n`,
+    `\n  The race is on\n  This computer   http://localhost:${port}${lan ? `\n  Same wifi       http://${lan}:${port}` : ''}\n`,
   );
 }

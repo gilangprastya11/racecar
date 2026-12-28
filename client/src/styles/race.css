@@ -262,3 +262,16 @@
     font-size: 24px;
   }
 }
+
+/* somebody who came in during the race */
+.watching .place b {
+  display: block;
+  font-size: 30px;
+  line-height: 1.1;
+}
+.watching .place span {
+  margin-left: 0;
+}
+.watching :is(.lap, .best, .gear) {
+  display: none;
+}

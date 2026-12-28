@@ -174,10 +174,14 @@ export class CarBody {
       drive += (other.spin - w.spin) * (i < 2 ? 8 : 40); // the two wheels of an axle help each other
       let brake = stop * mass * G * radius * (i < 2 ? 0.92 : 0.58);
       brake = Math.min(brake, hold * left * 0.97);
+      const ahead = lu * ca + lv * sa,
+        free = this._abs(w, ahead);
+      brake *= free;
+      if (drive < 0 && ahead > 0 && stop) drive *= free; // the engine must not lock the wheels either
       if (input.hand && i > 1) brake = Math.max(brake, hold * 1.6 * input.hand);
       const f = roll(
         w,
-        { load, grip, radius, inertia: 1.7, along: lu * ca + lv * sa, across: lv * ca - lu * sa, drive, brake },
+        { load, grip, radius, inertia: 1.7, along: ahead, across: lv * ca - lu * sa, drive, brake },
         dt,
       );
       w.slip = (lv * ca - lu * sa) / Math.max(Math.abs(lu), 3) / TYRE.PEAK_ANGLE;
@@ -247,6 +251,12 @@ export class CarBody {
     const want = clamp(input.steer * most + into, -0.68, 0.68),
       rate = 13;
     this.steer = ease(this.steer, want, rate, dt);
+  }
+
+  /** Lets the brake go when a wheel turns too slowly for the speed: 1 is full brakes, 0 is none. A locked wheel cannot steer. */
+  _abs(w, ahead) {
+    const lock = (ahead - w.spin * this.spec.radius) / Math.max(Math.abs(ahead), 3) / TYRE.PEAK_SLIP;
+    return Math.abs(ahead) < 2 ? 1 : clamp((1.25 - lock) / 0.5, 0, 1);
   }
 
   _grip(w, load, input, i) {

@@ -4,6 +4,24 @@ import { CARS } from '../shared/cars.js';
 import { CarBody, STEP } from '../shared/physics/car.js';
 import { flatTrack } from './flat-track.js';
 
+/** Full brakes from 200 km/h for 1.5 seconds, first straight on and then with some steering. */
+export function brakes(spec, grip = 1) {
+  const track = flatTrack(grip),
+    m = { slide: 0, gear: 9, speed: 0, aside: 0, drift: 0 };
+  for (const steer of [0, 0.6]) {
+    const car = new CarBody(spec, track);
+    car.put(track.gridSlot(0), 200 / 3.6);
+    for (let t = 0; t < 1.5; t += STEP) {
+      car.step({ steer, throttle: 0, brake: 1, hand: 0 });
+      if (!steer) m.slide = Math.max(m.slide, ...car.wheels.map((w) => w.slide));
+      m.drift = Math.max(m.drift, Math.abs(car.drift));
+    }
+    if (steer) m.aside = Math.abs(car.x);
+    else Object.assign(m, { gear: spec.gears === 1 ? 9 : car.engine.gear, speed: car.speed * 3.6 });
+  }
+  return m;
+}
+
 export function measure(spec, grip = 1) {
   const track = flatTrack(grip),
     run = (car, input, seconds, each) => {

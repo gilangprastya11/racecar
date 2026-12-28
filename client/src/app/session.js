@@ -5,7 +5,7 @@ import { S, isTouch, prefs } from './state.js';
 import { T, prepare, startPlay, stopPlay } from './theatre.js';
 import { loading, toast } from './widgets.js';
 import { Controls } from '../play/controls.js';
-import { touchPad } from '../play/touch-pad.js';
+import { touchPad, watchPad } from '../play/touch-pad.js';
 import { sound } from '../sound/sound.js';
 import { home } from '../screens/home.js';
 import { lobby } from '../screens/lobby.js';
@@ -98,7 +98,10 @@ async function enterRace(race) {
     if (mine !== round) return;
     controls.touch = null;
     controls.off = false;
-    if (isTouch()) play.hud.el.append(touchPad({ controls, autoGas: !!prefs.autoGas, buttons: !!prefs.arrows, act }));
+    if (isTouch())
+      play.hud.el.append(
+        play.own ? touchPad({ controls, autoGas: !!prefs.autoGas, buttons: !!prefs.arrows, act }) : watchPad(act),
+      );
     document.body.classList.toggle('touch', isTouch());
     const waiting = early ?? [];
     early = null;

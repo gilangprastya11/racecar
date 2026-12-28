@@ -36,7 +36,6 @@ export const SOURCES = {
   hotrod: ['GOLD_TAPE_13.2_Sports_Cars_Race_Cars', 'G13.2-04-Hot Rod Revs'],
   sportIdle: ['GOLD_TAPE_13.2_Sports_Cars_Race_Cars', 'G13.2-10-Sports Car Idle'],
   race: ['GOLD_TAPE_13.2_Sports_Cars_Race_Cars', 'G13.2-02-Sports Cars Race'],
-  race2: ['GOLD_TAPE_13.2_Sports_Cars_Race_Cars', 'G13.2-03-Sports Cars Race Over 1900 CC'],
   jag: ['GOLD_TAPE_13.2_Sports_Cars_Race_Cars', 'G13.2-05-Jag Fast Away'],
   tbird: ['GOLD_TAPE_13.2_Sports_Cars_Race_Cars', 'G13.2-06-Thunderbird'],
   speeding: ['GOLD_TAPE_13_13.1_Cars', 'G13-05-Sports Car Speeding'],

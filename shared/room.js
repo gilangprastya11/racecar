@@ -48,8 +48,12 @@ export class Room {
   }
 
   // ------------------------------------------------------------- people
+  /** The person this secret belongs to, if they are in the room. */
+  knows(token) {
+    return token ? [...this.people.values()].find((p) => p.token === token) : undefined;
+  }
   join(sock, { name, car, paint, token, host = false } = {}) {
-    const back = token && [...this.people.values()].find((p) => p.token === token);
+    const back = this.knows(token);
     if (back) {
       if (back.sock && back.sock !== sock) {
         back.sock.person = null;

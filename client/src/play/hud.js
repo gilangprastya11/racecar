@@ -44,6 +44,12 @@ export class Hud {
     this._drawTrack();
     this.text = new Map();
   }
+  /** For somebody who came in during the race. name: whose car they see. */
+  watching(name) {
+    this.el.classList.add('watching');
+    this._put(this.place.firstChild, 'Watching');
+    this._put(this.place.lastChild, name);
+  }
   /** Writes only when something changed. */
   _put(el, v) {
     if (this.text.get(el) === v) return;

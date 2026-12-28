@@ -2,6 +2,22 @@
 import { h } from '../app/dom.js';
 import { icons } from '../app/icons.js';
 
+const small = (act, name, label, icon) =>
+  h('button.small-key', { type: 'button', 'aria-label': label, html: icon, onclick: () => act(name) });
+
+/** The two buttons for somebody who only watches. */
+export const watchPad = (act) =>
+  h(
+    'div.touchpad',
+    null,
+    h(
+      'div.small-keys',
+      null,
+      small(act, 'camera', 'Change camera', icons.camera),
+      small(act, 'reset', 'Watch the next driver', icons.right),
+    ),
+  );
+
 /** o: { controls, autoGas, buttons (arrows instead of sliding), act }. Returns the element. */
 export function touchPad({ controls, autoGas, buttons, act }) {
   const t = (controls.touch = { steer: 0, gas: autoGas ? 1 : 0, brake: 0, hand: 0, behind: false });
@@ -83,8 +99,6 @@ export function touchPad({ controls, autoGas, buttons, act }) {
         ring.classList.remove('held');
       });
   }
-  const small = (name, label, icon) =>
-    h('button.small-key', { type: 'button', 'aria-label': label, html: icon, onclick: () => act(name) });
   return h(
     'div.touchpad',
     { oncontextmenu: (e) => e.preventDefault() },
@@ -93,8 +107,8 @@ export function touchPad({ controls, autoGas, buttons, act }) {
     h(
       'div.small-keys',
       null,
-      small('camera', 'Change camera', icons.camera),
-      small('reset', 'Back on the road', icons.reset),
+      small(act, 'camera', 'Change camera', icons.camera),
+      small(act, 'reset', 'Back on the road', icons.reset),
     ),
   );
 }

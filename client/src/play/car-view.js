@@ -115,6 +115,29 @@ export class CarView {
     }
   }
 
+  /** Where a camera sits on the bonnet, just before the windscreen: { ahead, up } from the ground below the centre. */
+  bonnet() {
+    if (this.seat) return this.seat;
+    const { body, materials } = this.model,
+      ray = new THREE.Raycaster(),
+      down = new THREE.Vector3(0, -1, 0),
+      parts = [];
+    body.traverse(
+      (m) => m.isMesh && (m.material === materials.paint || m.material === materials.glass) && parts.push(m),
+    );
+    this.seat = { ahead: 0.9, up: 1.15 };
+    this.group.updateMatrixWorld(true);
+    let last = null;
+    for (let z = this.spec.size[2] * 0.42; z > 0; z -= 0.05) {
+      ray.set(body.localToWorld(new THREE.Vector3(0.02, 2.5, z)), down);
+      const hit = ray.intersectObjects(parts, false)[0];
+      if (!hit) continue;
+      if (hit.object.material === materials.glass) break;
+      last = { ahead: z, up: 2.5 - hit.distance + 0.3 };
+    }
+    if (last) this.seat = last;
+    return this.seat;
+  }
   update(dt, p) {
     const { spec, model, ground } = this;
     this.pose = p;
@@ -208,26 +231,31 @@ export class CarView {
       }
     }
   }
-  /** Sparks where something was hit. at: { x, y, z }. */
-  sparks(at, hard) {
+  /** Sparks where something was hit. at: { x, y, z }. many: how many. */
+  sparks(at, many) {
     const p = this.pose;
-    if (!p || hard < 1.2) return;
-    for (let i = Math.min(26, 4 + hard * 3); i > 0; i--)
+    if (!p) return;
+    const sin = Math.sin(p.yaw),
+      cos = Math.cos(p.yaw),
+      some = (v) => (Math.random() - 0.5) * v;
+    for (let i = Math.min(60, many); i > 0; i--) {
+      const along = some(this.spec.size[2] * 0.85); // anywhere along the side
       this.o.sparks.add(
-        at,
+        { x: at.x + sin * along, y: at.y + some(0.4), z: at.z + cos * along },
         {
-          x: p.vx * 0.75 + (Math.random() - 0.5) * 7,
-          y: 1 + Math.random() * 4.5,
-          z: p.vz * 0.75 + (Math.random() - 0.5) * 7,
+          x: p.vx * (0.35 + Math.random() * 0.5) + some(5),
+          y: 0.6 + Math.random() * 4.2,
+          z: p.vz * (0.35 + Math.random() * 0.5) + some(5),
         },
         {
-          life: 0.35 + Math.random() * 0.5,
-          size: [0.028, 0],
+          life: 0.3 + Math.random() * 0.6,
+          size: [0.034, 0],
           drag: 1.1,
-          color: [7, 3.2 + Math.random() * 1.6, 0.8],
+          color: [9, 4 + Math.random() * 2, 1],
           alpha: 1,
         },
       );
+    }
   }
   dispose() {
     this.group.removeFromParent();

@@ -121,3 +121,18 @@ test('somebody who drops out gets the same car back, and the race goes on withou
   await again.want((m) => m.k === 'room' && m.room.stage === 'race');
   await app.close();
 });
+
+test('after too many wrong PINs even the right one waits, but people already in the room can come back', async (t) => {
+  const { app, dial } = await start();
+  t.after(() => app.close());
+  const host = await dial({ k: 'host', name: 'Gil' });
+  const { pin, token } = await host.want('welcome'),
+    wrong = pin === '111111' ? '222222' : '111111',
+    thief = await dial();
+  for (let i = 0; i < 21; i++) thief.send({ k: 'join', pin: wrong, name: 'X' });
+  await thief.want((m) => m.code === 'slow-down');
+  const again = await dial({ k: 'join', pin, name: 'X' });
+  assert.equal((await again.want((m) => m.k === 'error' || m.k === 'welcome')).code, 'slow-down');
+  const back = await dial({ k: 'join', pin, name: 'Gil', token });
+  await back.want('welcome');
+});
