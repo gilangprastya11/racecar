@@ -4,10 +4,11 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { CARS } from '../../../shared/cars.js';
 import { carMaterials } from './materials.js';
+import { ROOT } from '../app/root.js';
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const files = new Map();
-const ROOT = new URL(location.pathname.includes('/dev/') ? '../' : './', location.href).href; // works in any folder
+
 const LOOK = {
   wedge: { caliper: '#c9c9c4', rim: '#c9a24a' },
   strada: { caliper: '#e9c400', rim: '#3a3c41' },

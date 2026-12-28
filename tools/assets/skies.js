@@ -38,8 +38,8 @@ await Promise.all(
     const total = low.reduce((a, b) => a + b, 0) / 3;
     about[name] = { top: TOP, mean: +(sum / n).toFixed(4), sun: sun.map((v) => +v.toFixed(4)), bright: Math.round(best), horizon: low.map((v) => +(v / total).toFixed(3)) };
     const raw = () => sharp(out, { raw: { width: W, height: h, channels: 3 } });
-    await raw().webp({ quality: 86 }).toFile(`${OUT}/${name}.webp`);
-    await raw().resize(2048).webp({ quality: 82 }).toFile(`${OUT}/${name}-low.webp`);
+    await raw().webp({ quality: 90 }).toFile(`${OUT}/${name}.webp`);
+    await raw().resize(2048).webp({ quality: 90 }).toFile(`${OUT}/${name}-low.webp`);
   }),
 );
 writeFileSync('client/src/world/skies.json', JSON.stringify(about, null, 2));
