@@ -5,3 +5,4 @@ shots/
 .art/
 .claude/
 __pycache__/
+.cache/

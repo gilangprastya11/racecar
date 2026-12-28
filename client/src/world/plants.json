@@ -1,0 +1,38 @@
+{
+  "fir": {
+    "size": 9.003,
+    "kinds": 2
+  },
+  "quiver": {
+    "size": 2.77,
+    "kinds": 1
+  },
+  "aloe": {
+    "size": 1.498,
+    "kinds": 1
+  },
+  "bush": {
+    "size": 5.452,
+    "kinds": 2
+  },
+  "shrub": {
+    "size": 2.386,
+    "kinds": 2
+  },
+  "fern": {
+    "size": 1.069,
+    "kinds": 2
+  },
+  "olive": {
+    "size": 5.203,
+    "kinds": 1
+  },
+  "slim": {
+    "size": 4.648,
+    "kinds": 1
+  },
+  "broad": {
+    "size": 26.37,
+    "kinds": 1
+  }
+}
