@@ -10,7 +10,11 @@ async function start() {
   const dial = async (first) => {
     const ws = new WebSocket(`ws://localhost:${port}/ws`, { origin: `http://localhost:${port}` }),
       got = [];
-    ws.on('message', (d) => got.push(JSON.parse(d)));
+    ws.on('message', (d) => {
+      const m = JSON.parse(d);
+      got.push(m);
+      if (m.k === 'race' || (m.k === 'welcome' && m.race)) ws.send('{"k":"ready"}'); // this device loads at once
+    });
     await new Promise((r, no) => (ws.once('open', r), ws.once('error', no)));
     const send = (m) => ws.send(typeof m === 'string' ? m : JSON.stringify(m));
     const want = async (fn, ms = 4000) => {

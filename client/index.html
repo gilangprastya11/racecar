@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <title>Apex Five</title>
+    <meta name="description" content="Race five supercars on five tracks with up to five friends, in the browser." />
+    <meta name="theme-color" content="#0b0c10" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <canvas aria-label="The race"></canvas>
+    <main id="ui"></main>
+    <div class="loading" role="status">
+      <b>Opening the garage</b>
+      <div class="bar"><i></i></div>
+    </div>
+    <p class="sorry">
+      This browser cannot draw 3D graphics. Open the game in a current version of Chrome, Edge, Firefox or Safari.
+    </p>
+    <p class="gone">
+      The graphics card stopped. <button type="button" onclick="location.reload()">Load the game again</button>
+    </p>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

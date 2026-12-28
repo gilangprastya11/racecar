@@ -1,0 +1,37 @@
+// What the tyres throw up in each arena. Colours are as bright as the light there.
+// trail: always, at speed. slide: when the tyres slide. verge: beside the road. mark: colour of the lines a sliding tyre leaves.
+export const SURFACES = {
+  neon: {
+    trail: { color: [0.2, 0.19, 0.28], alpha: 0.16, size: [0.3, 1.9], life: 0.7, up: 2.1, from: 12 },
+    slide: { color: [0.24, 0.23, 0.31], alpha: 0.26, size: [0.4, 2.6], life: 1, up: 1.4 },
+    verge: { color: [0.22, 0.21, 0.29], alpha: 0.24, size: [0.4, 2.2], life: 0.8, up: 2 },
+    mark: [0.004, 0.004, 0.006],
+    markPower: 0.35,
+  },
+  touge: {
+    slide: { color: [0.82, 0.66, 0.58], alpha: 0.34, size: [0.45, 3.6], life: 1.7, up: 0.7 },
+    verge: { color: [0.4, 0.22, 0.12], alpha: 0.4, size: [0.4, 2.6], life: 1.2, up: 1.6 },
+    mark: [0.006, 0.006, 0.007],
+    markPower: 0.75,
+  },
+  cliffs: {
+    slide: { color: [0.86, 0.88, 0.9], alpha: 0.36, size: [0.45, 3.8], life: 1.8, up: 0.7 },
+    verge: { color: [0.8, 0.66, 0.46], alpha: 0.42, size: [0.4, 3], life: 1.4, up: 1.5 },
+    mark: [0.006, 0.006, 0.007],
+    markPower: 0.8,
+  },
+  canyon: {
+    trail: { color: [0.78, 0.48, 0.3], alpha: 0.12, size: [0.4, 3.2], life: 1.3, up: 0.8, from: 20 },
+    slide: { color: [0.86, 0.6, 0.42], alpha: 0.38, size: [0.5, 4], life: 1.8, up: 0.8 },
+    verge: { color: [0.8, 0.46, 0.27], alpha: 0.55, size: [0.5, 4.2], life: 1.9, up: 1.7 },
+    mark: [0.012, 0.008, 0.006],
+    markPower: 0.6,
+  },
+  alps: {
+    trail: { color: [0.3, 0.4, 0.5], alpha: 0.17, size: [0.35, 2.4], life: 0.9, up: 1.3, from: 10 },
+    slide: { color: [0.34, 0.45, 0.56], alpha: 0.4, size: [0.4, 3.2], life: 1.3, up: 1.6 },
+    verge: { color: [0.4, 0.52, 0.64], alpha: 0.55, size: [0.5, 3.6], life: 1.4, up: 2.4 },
+    mark: [0.03, 0.04, 0.055],
+    markPower: 0.65,
+  },
+};

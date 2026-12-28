@@ -119,6 +119,9 @@ export class Room {
       case 'st':
         this.race?.report(p.id, m.s);
         break;
+      case 'ready':
+        this.race?.ready(p.id);
+        break;
       case 'ping':
         send(p.sock, { k: 'pong', c: m.c, t: this.race?.t ?? null });
         break;
@@ -198,7 +201,7 @@ export class Room {
         entries.unshift({ id: `bot${i}`, name: names[(from + i) % names.length], car, paint, bot: true });
       }
     }
-    this.race = new Race({ ...this.cfg, entries });
+    this.race = new Race({ ...this.cfg, entries, wait: true });
     this.stage = 'race';
     this.acc = this.sinceSnap = 0;
     this.sync();

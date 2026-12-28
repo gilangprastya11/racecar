@@ -1,0 +1,134 @@
+/* Phones and tablets: thumbs rest at the bottom corners, so the map and the speed move up. */
+.touch .map-box {
+  top: calc(var(--top) + 40px);
+  right: calc(var(--right) + 52px);
+  bottom: auto;
+  left: auto;
+  margin-top: -44px;
+}
+.touch .dial {
+  right: auto;
+  bottom: calc(var(--bottom) - 6px);
+  left: 50%;
+  width: 150px;
+  transform: translateX(-50%);
+}
+.touchpad {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.slide {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 42%;
+  height: 62%;
+  pointer-events: auto;
+  touch-action: none;
+}
+.ring {
+  position: absolute;
+  left: calc(var(--left) + 86px);
+  top: calc(100% - var(--bottom) - 58px);
+  width: 156px;
+  height: 64px;
+  margin: -32px 0 0 -78px;
+  border: 2px solid rgb(244 242 236 / 0.42);
+  border-radius: 32px;
+  background: rgb(8 9 12 / 0.28);
+}
+.ring i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 50px;
+  height: 50px;
+  margin: -25px 0 0 -25px;
+  border-radius: 50%;
+  background: rgb(244 242 236 / 0.72);
+}
+.ring.held {
+  border-color: var(--paper);
+}
+.arrows {
+  position: absolute;
+  left: var(--left);
+  bottom: var(--bottom);
+  display: flex;
+  gap: 12px;
+}
+.pedals {
+  position: absolute;
+  right: var(--right);
+  bottom: var(--bottom);
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+.pedal {
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  border: 2px solid rgb(244 242 236 / 0.42);
+  border-radius: 50%;
+  background: rgb(8 9 12 / 0.42);
+  touch-action: none;
+}
+.pedal svg {
+  width: 32px;
+  height: 32px;
+}
+.pedal.hand {
+  width: 66px;
+  height: 66px;
+}
+.pedal.gas {
+  height: 112px;
+  border-radius: 39px;
+}
+.pedal.held {
+  border-color: var(--amber);
+  background: var(--amber);
+  color: #17130a;
+}
+.small-keys {
+  position: absolute;
+  top: calc(var(--top) + 56px);
+  right: var(--right);
+  display: grid;
+  gap: 8px;
+}
+.small-key {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 4px;
+  background: rgb(8 9 12 / 0.45);
+}
+@media (orientation: portrait) {
+  .touch .top-left {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .touch .board {
+    top: calc(var(--top) + 104px);
+  }
+  .touch .dial {
+    bottom: calc(var(--bottom) + 128px);
+  }
+  .slide {
+    width: 50%;
+    height: 40%;
+  }
+  .pedals {
+    gap: 8px;
+  }
+}

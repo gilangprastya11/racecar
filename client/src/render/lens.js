@@ -7,15 +7,15 @@ const FRAG = /* glsl */ `
   float still(vec2 p, float size, float t) {
     vec2 g = p * size, id = floor(g), f = fract(g) - 0.5; vec3 r = h3(id);
     float life = fract(r.z + t * (0.05 + 0.1 * r.x)); vec3 r2 = h3(id + floor(r.z + t * (0.05 + 0.1 * r.x)) * 17.0);
-    f -= (r2.xy - 0.5) * 0.62; f.x += f.y * (r2.z - 0.5) * 0.5;
-    float w = 0.13 + 0.2 * r2.z * r2.z;
-    float on = step(1.0 - amount * 0.26, r2.x) * smoothstep(0.0, 0.03, life) * smoothstep(1.0, 0.35, life);
+    float w = 0.12 + 0.17 * r2.z * r2.z; f -= (r2.xy - 0.5) * (0.9 - 2.0 * w); f.x += f.y * (r2.z - 0.5) * 0.3; // whole drops stay inside their square
+    float clear = mix(0.22, 0.85, smoothstep(0.2, 0.75, length((id + 0.5) / size * vec2(0.8, 1.0)))); // few in the middle, where you look
+    float on = step(1.0 - amount * 0.26 * clear, r2.x) * smoothstep(0.0, 0.03, life) * smoothstep(1.0, 0.35, life);
     float q = length(f) / w; return sqrt(max(0.0, 1.0 - q * q)) * on * w * 3.0 / size * 9.0;
   }
   float running(vec2 p, float t) {
     vec2 a = vec2(7.0, 1.6), g = p * a; float col = floor(g.x), n = h3(vec2(col, 3.0)).x;
     g.y += t * (0.25 + n * 0.5) * (1.0 + run) + n * 9.0; vec2 id = floor(g), f = fract(g); vec3 r = h3(id + 5.0);
-    if (r.z > amount * 0.36) return 0.0;
+    if (r.z > amount * 0.3 * smoothstep(0.1, 0.7, abs(p.x))) return 0.0;
     float x = 0.5 + (r.x - 0.5) * 0.5 + sin(f.y * 11.0 + r.y * 6.0) * 0.05;
     vec2 d = (f - vec2(x, 0.18)) / a * 7.0; float head = smoothstep(0.17, 0.03, length(d * vec2(1.0, 0.8)));
     float trail = smoothstep(0.07, 0.0, abs(f.x - x)) * smoothstep(0.16, 0.3, f.y) * smoothstep(0.95, 0.4, f.y);

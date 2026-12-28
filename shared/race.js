@@ -13,11 +13,12 @@ export const COUNTDOWN = 5.5; // seconds from the start of the race view to the 
 const LATE = 40, // seconds the others get after the first person has finished
   LAST = 200, // seconds after the winner, whoever that is
   AWAY = 2.5, // then the autopilot takes the car of somebody who lost the connection
-  FASTEST = 125; // metres a second
+  FASTEST = 125, // metres a second
+  PATIENCE = 14; // seconds to wait for people whose device is still loading
 
 export class Race {
   /** entries: [{ id, name, car, paint, bot }] in the order of the grid. */
-  constructor({ arena, laps, level, entries }) {
+  constructor({ arena, laps, level, entries, wait = false }) {
     this.arena = ARENAS[arena];
     this.track = buildTrack(this.arena);
     this.laps = laps;
@@ -26,6 +27,8 @@ export class Race {
     this.events = [];
     this.said = 4;
     this.over = false;
+    this.loading = new Set(wait ? entries.filter((e) => !e.bot).map((e) => e.id) : []);
+    this.waited = 0;
     this.cars = new Map();
     entries.forEach((e, i) => this._enter(e, i));
   }
@@ -72,8 +75,13 @@ export class Race {
     c.speed = at.vx * Math.sin(at.yaw) + at.vz * Math.cos(at.yaw);
     return true;
   }
+  /** This device has loaded everything. The countdown starts when all have. */
+  ready(id) {
+    this.loading.delete(id);
+  }
   /** Lost or found the connection. */
   setAway(id, away) {
+    if (away) this.loading.delete(id);
     const c = this.cars.get(id);
     if (!c || c.bot) return;
     if (away) c.awayAt ??= this.t;
@@ -88,6 +96,7 @@ export class Race {
   }
   /** Somebody left for good: the car goes away, unless it already has a result. */
   remove(id) {
+    this.loading.delete(id);
     const c = this.cars.get(id);
     if (!c) return;
     c.left = true;
@@ -97,6 +106,8 @@ export class Race {
   // ------------------------------------------------------------- time
   step(dt) {
     if (this.over) return;
+    if (this.loading.size && (this.waited += dt) < PATIENCE) return;
+    this.loading.clear();
     this.t += dt;
     if (this.t < 0) {
       const n = Math.ceil(-this.t);
@@ -219,6 +230,7 @@ export class Race {
   snapshot() {
     return {
       t: +this.t.toFixed(3),
+      ...(this.loading.size ? { wait: this.loading.size } : {}),
       c: [...this.cars.values()]
         .filter((c) => !c.left)
         .map((c) => [c.id, +c.at.toFixed(3), +c.far.toFixed(1), ...c.state]),

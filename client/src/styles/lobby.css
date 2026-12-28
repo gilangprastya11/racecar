@@ -1,0 +1,245 @@
+.panel {
+  position: absolute;
+  top: calc(var(--top) + 48px);
+  right: var(--right);
+  bottom: var(--bottom);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: min(470px, 46vw);
+  padding: 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 8px;
+  background: var(--plate);
+}
+.invite {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.qr {
+  width: 124px;
+  height: 124px;
+  border-radius: 4px;
+  background: var(--paper);
+}
+.invite small,
+.invite strong {
+  display: block;
+}
+.invite strong {
+  font-size: 38px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--amber);
+  font-weight: 600;
+}
+.people {
+  display: grid;
+  gap: 2px;
+  padding: 0;
+  list-style: none;
+}
+.people li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  border-bottom: 1px solid var(--line);
+}
+.people i,
+table i {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(244 242 236 / 0.4);
+}
+.people span {
+  flex: 1;
+  font-weight: 600;
+}
+.people small {
+  display: block;
+  font-weight: 400;
+}
+.people em {
+  margin-left: 8px;
+  color: var(--amber);
+  font-size: 13px;
+  font-style: normal;
+}
+.people .free span {
+  color: var(--soft);
+  font-weight: 400;
+}
+.people .free i {
+  background: none;
+}
+.people .away {
+  opacity: 0.55;
+}
+.panel .arenas {
+  grid-template-columns: repeat(3, 1fr);
+}
+.panel > .btn.go,
+.panel > .wait {
+  position: sticky;
+  bottom: -18px;
+  flex: none;
+  margin: auto -18px -18px;
+  padding: 16px;
+  border-radius: 0 0 8px 8px;
+}
+.wait {
+  background: #1d1f26;
+  color: var(--soft);
+  text-align: center;
+}
+[data-screen='lobby'] section.car {
+  width: min(400px, 40vw);
+}
+
+.winner {
+  position: absolute;
+  left: var(--left);
+  bottom: var(--bottom);
+}
+.winner small {
+  font-size: 16px;
+}
+.winner h2 {
+  margin: 4px 0;
+  font-size: clamp(38px, 6vw, 88px);
+  font-style: italic;
+  font-weight: 800;
+}
+.winner p {
+  font-size: 19px;
+}
+.results {
+  top: auto;
+  max-height: calc(100% - 100px);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+th {
+  padding-bottom: 8px;
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 400;
+  text-align: left;
+}
+td {
+  height: 52px;
+  border-top: 1px solid var(--line);
+}
+td:nth-child(n + 3),
+th:nth-child(n + 3) {
+  padding-left: 10px;
+  text-align: right;
+  white-space: nowrap;
+}
+td:nth-child(2) i {
+  display: inline-block;
+  margin-right: 10px;
+  vertical-align: 14px;
+}
+td:nth-child(2) span {
+  display: inline-block;
+  font-weight: 600;
+}
+td small {
+  display: block;
+  font-weight: 400;
+}
+.nr {
+  width: 34px;
+  font: 750 22px var(--wide);
+}
+.me .nr,
+.fast {
+  color: var(--amber);
+}
+.panel .wait {
+  flex: none;
+}
+
+@media (max-width: 760px) and (orientation: portrait) {
+  [data-screen='lobby'] #ui,
+  [data-screen='podium'] #ui {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 33dvh 0 0;
+    overflow-y: auto;
+    pointer-events: auto;
+  }
+  [data-screen='lobby'] #ui::before {
+    content: '';
+    position: absolute;
+    inset: 30dvh 0 auto;
+    height: 200px;
+    background: linear-gradient(transparent, rgb(11 12 16 / 0.8));
+  }
+  [data-screen='lobby'] section.car {
+    position: relative;
+    width: auto;
+    padding: 0 var(--right) 0 var(--left);
+  }
+  .panel,
+  .results {
+    position: static;
+    flex: 1 0 auto;
+    width: auto;
+    max-height: none;
+    overflow: visible;
+    border-radius: 0;
+  }
+  .panel > .btn.go,
+  .panel > .wait {
+    bottom: 0;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+    border-radius: 0;
+  }
+  .corner {
+    position: fixed;
+  }
+  .winner {
+    position: static;
+    padding: 0 var(--left);
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .panel {
+    top: calc(var(--top) + 38px);
+    width: 52vw;
+    padding: 12px;
+  }
+  .panel > .btn.go,
+  .panel > .wait {
+    bottom: -12px;
+    margin: auto -12px -12px;
+    padding: 10px;
+  }
+  .qr {
+    width: 92px;
+    height: 92px;
+  }
+  td {
+    height: 40px;
+  }
+}

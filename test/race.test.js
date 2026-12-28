@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { ARENAS, ARENA_IDS } from '../shared/arenas.js';
 import { CAR_IDS } from '../shared/cars.js';
 import { pack } from '../shared/car-state.js';
-import { Race } from '../shared/race.js';
+import { COUNTDOWN, Race } from '../shared/race.js';
 
 const field = (people = 0) =>
   CAR_IDS.map((car, i) => ({ id: `c${i}`, name: `Car ${i}`, car, paint: 0, bot: i >= people }));
@@ -120,4 +120,30 @@ test('the autopilot drives for somebody who lost the connection, and gives the c
   assert.equal(c.pilot, null);
   race.step(TICK);
   assert.equal(race.report('c0', c.state), true);
+});
+
+test('the countdown waits until every device has loaded, but not for ever', () => {
+  const entries = [
+    { id: 'a', name: 'A', car: 'wedge', paint: 0, bot: false },
+    { id: 'b', name: 'B', car: 'volt', paint: 0, bot: false },
+    { id: 'c', name: 'C', car: 'titan', paint: 0, bot: true },
+  ];
+  const race = new Race({ arena: 'neon', laps: 1, level: 'easy', entries, wait: true });
+  const run = (s) => {
+    for (let i = 0; i < s * 60; i++) race.step(1 / 60);
+  };
+  run(3);
+  assert.equal(race.t, -COUNTDOWN);
+  assert.equal(race.snapshot().wait, 2);
+  race.ready('a');
+  run(1);
+  assert.equal(race.t, -COUNTDOWN, 'still waiting for b');
+  race.setAway('b', true); // a lost connection does not hold up the others
+  run(1);
+  assert.ok(race.t > -COUNTDOWN);
+  assert.equal(race.snapshot().wait, undefined);
+
+  const slow = new Race({ arena: 'neon', laps: 1, level: 'easy', entries, wait: true });
+  for (let i = 0; i < 16 * 60; i++) slow.step(1 / 60);
+  assert.ok(slow.t > -COUNTDOWN, 'one slow phone cannot stop the race');
 });

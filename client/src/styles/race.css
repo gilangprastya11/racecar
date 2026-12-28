@@ -1,0 +1,264 @@
+.hud {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  text-shadow: 0 1px 5px rgb(0 0 0 / 0.65);
+  font-variant-numeric: tabular-nums;
+}
+.hud::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 520px;
+  height: 330px;
+  background: radial-gradient(farthest-side at 0 0, rgb(6 7 10 / 0.72), rgb(6 7 10 / 0.4) 45%, transparent);
+}
+.hud button {
+  pointer-events: auto;
+}
+.top-left {
+  position: absolute;
+  top: var(--top);
+  left: var(--left);
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
+}
+.place b {
+  font: italic 800 clamp(44px, 5vw, 72px) / 0.85 var(--wide);
+  font-stretch: 118%;
+}
+.place span {
+  margin-left: 6px;
+  font-size: 17px;
+}
+.times {
+  display: flex;
+  gap: 20px;
+}
+.times small {
+  display: block;
+  color: #dedbd2;
+}
+.times b {
+  font: 650 20px var(--wide);
+}
+.board {
+  position: absolute;
+  top: calc(var(--top) + 84px);
+  left: var(--left);
+  width: 210px;
+  padding: 0;
+  list-style: none;
+  counter-reset: n;
+}
+.board li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 27px;
+  font-size: 15px;
+  counter-increment: n;
+}
+.board li::before {
+  content: counter(n);
+  width: 12px;
+  font-weight: 600;
+}
+.board i {
+  width: 4px;
+  height: 16px;
+  box-shadow: 0 0 0 1px rgb(244 242 236 / 0.35);
+}
+.board span {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.board em {
+  font-size: 14px;
+  font-style: normal;
+}
+.board .me {
+  color: var(--amber);
+  font-weight: 650;
+}
+.map-box {
+  position: absolute;
+  left: calc(var(--left) - 8px);
+  bottom: calc(var(--bottom) - 6px);
+}
+.map {
+  display: block;
+  width: 168px;
+  height: 168px;
+}
+.dial {
+  position: absolute;
+  right: var(--right);
+  bottom: var(--bottom);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  width: 230px;
+}
+.dial .speed {
+  font: italic 800 78px/0.9 var(--wide);
+  font-stretch: 118%;
+  text-align: right;
+}
+.dial .gear {
+  font: 700 34px var(--wide);
+  color: var(--amber);
+}
+.dial small {
+  grid-column: 2;
+  text-align: right;
+  color: var(--paper);
+}
+.revs {
+  grid-column: 1 / -1;
+  height: 7px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  background: rgb(8 9 12 / 0.55);
+}
+.revs i {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  background: linear-gradient(90deg, var(--paper) 78%, var(--bad) 92%);
+}
+.revs i.hot {
+  background: var(--bad);
+}
+.big,
+.note {
+  position: absolute;
+  left: 50%;
+  width: max-content;
+  max-width: 92vw;
+  transform: translateX(-50%);
+  text-align: center;
+  opacity: 0;
+}
+.big {
+  top: 20%;
+  font: italic 800 clamp(64px, 11vw, 168px) / 1 var(--wide);
+  font-stretch: 120%;
+}
+.big.on {
+  animation: land 0.26s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+.big.count.on {
+  animation:
+    land 0.2s cubic-bezier(0.2, 0.9, 0.2, 1) both,
+    leave 0.25s 0.7s forwards;
+}
+.big.go {
+  color: var(--amber);
+}
+.big.end {
+  top: 12%;
+  font-size: clamp(46px, 8vw, 116px);
+}
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scale(1.5);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+}
+@keyframes leave {
+  to {
+    opacity: 0;
+  }
+}
+.note {
+  top: 13%;
+  padding: 9px 16px;
+  border-radius: 4px;
+  background: var(--plate);
+  font-weight: 600;
+  text-shadow: none;
+  transition: opacity 0.15s;
+}
+.note.on {
+  opacity: 1;
+}
+.note.bad {
+  background: var(--bad);
+  color: #1b0603;
+}
+.finished .note {
+  top: 31%;
+}
+.finished .dial,
+.finished .touchpad {
+  display: none;
+}
+.menu-key {
+  position: absolute;
+  top: var(--top);
+  right: var(--right);
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 4px;
+  background: rgb(8 9 12 / 0.45);
+}
+.tags span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  will-change: transform;
+}
+@media (max-width: 900px), (max-height: 500px) {
+  .top-left {
+    gap: 16px;
+  }
+  .times {
+    gap: 13px;
+  }
+  .times small {
+    font-size: 12px;
+  }
+  .times b {
+    font-size: 16px;
+  }
+  .board {
+    top: calc(var(--top) + 58px);
+    width: 170px;
+  }
+  .board li {
+    height: 22px;
+    font-size: 13px;
+  }
+  .board em {
+    font-size: 12px;
+  }
+  .map {
+    width: 104px;
+    height: 104px;
+  }
+  .dial {
+    width: 150px;
+  }
+  .dial .speed {
+    font-size: 50px;
+  }
+  .dial .gear {
+    font-size: 24px;
+  }
+}
