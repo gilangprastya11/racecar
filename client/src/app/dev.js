@@ -3,8 +3,9 @@ import { Bot } from '../../../shared/bots.js';
 import { net } from './session.js';
 import { S, prefs } from './state.js';
 import { T } from './theatre.js';
+import { sound } from '../sound/sound.js';
 
-const game = { T, S, net, prefs };
+const game = { T, S, net, prefs, sound };
 /** Lets a bot turn the wheel of your car, through the same way as the keys. */
 game.drive = (level = 'medium') => {
   const { play } = T,
