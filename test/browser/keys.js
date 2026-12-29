@@ -5,10 +5,14 @@ import { click, kit, pause, racing } from './kit.js';
 const k = await kit();
 await Promise.all(
   [
-    ['touge', 'wedge'],
-    ['cliffs', 'volt'],
-  ].map(async ([arena, car]) => {
-    const page = await k.device('pc', { name: 'Kim', arena, car });
+    // the settings of the first version, which are made new once: only holds the gas
+    ['touge', 'wedge', { help: 'off', brakes: '' }],
+    ['cliffs', 'volt', { brakes: '', feel: '2' }],
+  ].map(async ([arena, car, saved]) => {
+    const page = await k.device('pc', { name: 'Kim', arena, car, ...saved });
+    const alone = await page.evaluate(() => window.__game.prefs.brakes === '');
+    assert.equal(alone, saved.feel === '2');
+    assert.equal(await page.evaluate(() => window.__game.prefs.help), 'normal');
     await click(page, 'Race alone');
     await click(page, 'Start the race');
     await racing(page);
@@ -47,7 +51,7 @@ await Promise.all(
           window.__game.T.play.line.red,
         ];
       });
-      if (now !== red) {
+      if (alone && now !== red) {
         red = now;
         await page.keyboard[red ? 'up' : 'down']('ArrowUp');
         await page.keyboard[red ? 'down' : 'up']('ArrowDown');

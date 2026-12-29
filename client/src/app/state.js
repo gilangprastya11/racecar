@@ -29,7 +29,7 @@ const DEFAULTS = {
   quality: 'auto',
   volume: '0.8',
   help: 'normal',
-  brakes: matchMedia('(pointer: coarse)').matches ? '1' : '', // a phone gives gas by itself, so it brakes by itself too
+  brakes: '1',
   line: 'full',
   music: '0.6',
   track: '',
@@ -46,6 +46,12 @@ export const prefs = Object.defineProperties(
   ),
 );
 if (!CARS[prefs.car]) prefs.car = 'strada';
+// Once: the driving help was made again, and who had turned it off because of its old faults should feel the new one.
+if (box.get('feel') !== '2') {
+  prefs.help = DEFAULTS.help;
+  prefs.brakes = DEFAULTS.brakes;
+  box.set('feel', '2');
+}
 export function paintFor(car) {
   try {
     const v = JSON.parse(prefs.paints)[car];

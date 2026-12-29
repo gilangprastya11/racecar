@@ -12,7 +12,8 @@ import { buildTrack } from '../shared/track.js';
 const LATE = 0.2, // seconds between seeing and pressing
   THINK = 0.07; // how often the fingers can change
 
-export function person(spec, arena, { help = 'normal', brakes = false, seed = 1, nerve = 0.92, onHit = null } = {}) {
+export function person(spec, arena, { help = 'normal', brakes = false, seed = 1, nerve = 0.92, late = LATE, foresight = 0.7, // how well they foresee that the car goes on turning
+    novice = false, onHit = null } = {}) {
   const track = buildTrack(arena),
     car = new CarBody(spec, track),
     helper = new DriverHelp(car, help, brakes),
@@ -31,8 +32,8 @@ export function person(spec, arena, { help = 'normal', brakes = false, seed = 1,
   let touching = false,
     spun = false;
   for (; far < track.length && t < 300; t += STEP) {
-    seen.push({ s: car.s, x: car.x, z: car.z, yaw: car.yaw, v: Math.max(0, car.speed), way: Math.hypot(car.vx, car.vz) > 4 ? Math.atan2(car.vx, car.vz) : car.yaw });
-    if (seen.length > LATE / STEP) seen.shift();
+    seen.push({ s: car.s, x: car.x, z: car.z, yaw: car.yaw, v: Math.max(0, car.speed), way: Math.hypot(car.vx, car.vz) > 4 ? Math.atan2(car.vx, car.vz) : car.yaw, spin: car.spin });
+    if (seen.length > late / STEP) seen.shift();
     next -= STEP;
     if (next <= 0) {
       next = THINK;
@@ -44,12 +45,13 @@ export function person(spec, arena, { help = 'normal', brakes = false, seed = 1,
         lat = line[i] * 0.5; // people keep nearer to the middle
       const x = aim.x + Math.cos(aim.yaw) * lat,
         z = aim.z - Math.sin(aim.yaw) * lat;
-      const off = turn(e.way, Math.atan2(x - e.x, z - e.z)) * ahead; // metres the car will miss the point by
+      const off = turn(e.way + e.spin * late * foresight, Math.atan2(x - e.x, z - e.z)) * ahead; // metres the car will miss the point by
       const was = keys;
       keys = { ...keys, side: Math.abs(off) > (keys.side ? 0.7 : 1.7) ? Math.sign(off) : 0 };
       const want = Math.min(...[0, 0.35, 0.8].map((q) => safe[wrap(Math.round((e.s + e.v * q) / track.step), track.count)])) * guess;
       keys.gas = e.v < want ? 1 : 0;
       keys.brake = e.v > want + 3 ? 1 : 0;
+      if (novice) [keys.gas, keys.brake] = [1, 0]; // holds the gas all the time
       if (keys.side !== was.side) m.keys++;
     }
     car.step(helper.read({ steer: wheel.turn(keys.side, car.speed, STEP), throttle: keys.gas, brake: keys.brake, hand: 0 }));

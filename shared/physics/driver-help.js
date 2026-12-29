@@ -5,13 +5,15 @@ import { clamp, lerp, smooth, turn, wrap } from '../maths.js';
 
 const G = 9.81;
 // power: share of the help in the steering. follow: how much of a bend it takes by itself.
+// soft: how quickly the car may straighten when you let go, in radians a second.
 // care: how close to the limit it takes corners when it brakes for you. always: it does that whatever the setting says.
 export const HELP = {
-  easy: { power: 1, follow: 0.85, care: 0.8, always: true, guard: 1 }, // small children can finish a lap
-  normal: { power: 1, follow: 0.4, care: 1, guard: 0.2 }, // forgives, but somebody has to steer
-  off: { power: 0, follow: 0, care: 1, guard: 0 },
+  easy: { power: 1, follow: 0.85, care: 0.8, always: true, guard: 1, soft: 9 }, // small children can finish a lap
+  normal: { power: 1, follow: 0.4, care: 1.05, guard: 0.2, soft: 0.14 }, // forgives, but somebody has to steer
+  off: { power: 0, follow: 0, care: 1.05, guard: 0, soft: 9 },
 };
 const ACROSS = 7.5, // metres a second across the road with full steering
+  CALM = 0.15, // how strongly the wheels stop a turn that nobody asked for
   SOON = 0.42; // seconds until the car points where you want
 
 export class DriverHelp {
@@ -60,11 +62,21 @@ export class DriverHelp {
     const a = track.at(car.s + v * 0.12),
       b = track.at(car.s + v * 0.12 + 6),
       bend = (turn(a.yaw, b.yaw) / 6) * how.follow;
-    const need = clamp(bend + (angle - off) / (v * SOON), (-grip * 0.97) / (v * v), (grip * 0.97) / (v * v));
+    // it turns quickly to the side of the key that is down; when you let go it does not snap back
+    const fast = (side) => how.soft + clamp(want * side * 3, 0, 1) * 9;
+    const need = clamp(
+      bend + clamp((angle - off) / SOON, -fast(-1), fast(1)) / v,
+      (-grip * 0.97) / (v * v),
+      (grip * 0.97) / (v * v),
+    );
     const reach = Math.min(0.58, (spec.base * grip * 1.05) / Math.max(v, 5) ** 2 + 0.138);
     // a corner that leans inwards does part of the work, and the tyres only the rest
     const push = (need * v * v - G * Math.sin(a.bank)) / grip;
-    return clamp((Math.atan(need * spec.base) * 1.12 + push * 0.075 + car.drift * 0.12) / reach, -1, 1);
+    return clamp(
+      (Math.atan(need * spec.base) * 1.12 + push * 0.075 + car.drift * 0.12 + (need * v - car.spin) * CALM) / reach,
+      -1,
+      1,
+    );
   }
   _brake(input, v) {
     if (!this.safe || input.hand) return null;

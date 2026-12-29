@@ -6,6 +6,7 @@ import { CARS } from '../shared/cars.js';
 import { CarBody, STEP } from '../shared/physics/car.js';
 import { DriverHelp } from '../shared/physics/driver-help.js';
 import { buildTrack } from '../shared/track.js';
+import { flatTrack } from '../tools/flat-track.js';
 import { people } from '../tools/person.js';
 
 for (const arena of Object.values(ARENAS))
@@ -15,8 +16,9 @@ for (const arena of Object.values(ARENAS))
       assert.ok(m.hits <= 5, `${spec.id}: ${m.hits.toFixed(1)} hits`);
       assert.ok(m.drift < 2, `${spec.id}: slides for ${m.drift.toFixed(1)} s without the handbrake`);
       assert.equal(m.spins, 0, `${spec.id} spins`);
-      const helped = people(spec, arena, { brakes: true }, 1);
-      assert.ok(helped.hits <= 5 && !helped.spins, `${spec.id}, brakes by itself: ${helped.hits.toFixed(1)} hits`);
+      // the game as it starts: somebody with slow reactions who only holds the gas
+      const novice = people(spec, arena, { brakes: true, novice: true, late: 0.3 }, 2);
+      assert.ok(novice.hits <= 3 && !novice.spins, `${spec.id}, only gas: ${novice.hits.toFixed(1)} hits`);
       const easy = people(spec, arena, { help: 'easy' }, 2);
       assert.ok(easy.hits < 1, `${spec.id}, easy: ${easy.hits.toFixed(1)} hits`);
     }
@@ -39,6 +41,25 @@ test('the car keeps its speed while you press the gas, unless it may brake for y
   assert.equal(run('off', false), 0);
   assert.ok(run('normal', true) > 1);
   assert.ok(run('easy', false) > 1, 'easy always brakes, for small children');
+});
+
+test('the car does not swing back when you let the key go', () => {
+  for (const spec of Object.values(CARS))
+    for (const kmh of [60, 100, 200]) {
+      const track = flatTrack(),
+        car = new CarBody(spec, track),
+        help = new DriverHelp(car);
+      car.put(track.gridSlot(0), kmh / 3.6);
+      let there = 0,
+        back = 0;
+      for (let t = 0; t < 3; t += STEP) {
+        car.step(help.read({ steer: t < 0.8 ? 1 : 0, throttle: 0.35, brake: 0, hand: 0 }));
+        there = Math.max(there, car.spin);
+        back = Math.max(back, -car.spin);
+      }
+      assert.ok(there > 0.3, `${spec.id} at ${kmh}: turns when asked`);
+      assert.ok(back < 0.45, `${spec.id} at ${kmh}: swings back with ${back.toFixed(2)} radians a second`);
+    }
 });
 
 test('a short press moves the car a little, and the handbrake still starts a drift', () => {
