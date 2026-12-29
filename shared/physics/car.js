@@ -3,6 +3,7 @@
 import { clamp, ease, smooth, turn } from '../maths.js';
 import { Engine } from './engine.js';
 import { BOOST } from '../track.js';
+import { Drift } from './drift.js';
 import { TYRE, roll } from './tyres.js';
 import { walls } from './walls.js';
 
@@ -18,6 +19,7 @@ export class CarBody {
     this.track = track;
     this.calm = false; // set by the driving help
     this.engine = new Engine(spec);
+    this.slide = new Drift(this);
     const { base, front, track: wide, mass, size } = spec;
     this.inertia = (mass * (size[2] ** 2 + size[0] ** 2)) / 13;
     this.pitchInertia = (mass * size[2] ** 2) / 14;
@@ -73,7 +75,8 @@ export class CarBody {
     this.steer = 0;
     this.speed = speed;
     this.drift = 0;
-    this.wild = 0;
+    this.wild = 0; // 0 the tyres hold, 1 a drift
+    this.slide.stop();
     this.hit = 0;
     this.air = 0;
     this.boost = false;
@@ -97,6 +100,8 @@ export class CarBody {
       throttle: ok(raw.throttle, 0, 1),
       brake: ok(raw.brake, 0, 1),
       hand: ok(raw.hand, 0, 1),
+      key: ok(raw.key ?? raw.steer, -1, 1), // what the driver holds, before any help
+      path: Number.isFinite(raw.path) ? clamp(raw.path, -0.2, 0.2) : null, // the bend to follow in a drift, from the driving help
     };
     this.hit = 0;
     for (let k = 0; k < PARTS; k++) this._part(input, held, STEP / PARTS);
@@ -113,11 +118,7 @@ export class CarBody {
     const quick = Math.abs(u) + Math.abs(v);
     this.drift = quick > 4 ? Math.atan2(v, Math.abs(u)) : 0;
 
-    // is the driver asking for a slide? Steering into the corner with a lot of throttle or the handbrake
-    const into = clamp(-Math.sign(this.drift) * input.steer * 1.6, 0, 1);
-    // with driving help the gas can keep a slide going, but only the handbrake starts one
-    const gasSlides = this.calm && this.wild < 0.35 ? 0 : smooth(0.6, 0.95, input.throttle);
-    this.wild = ease(this.wild, into * Math.max(input.hand, gasSlides), 7, dt);
+    this.wild = this.slide.update(input, Math.hypot(u, v), dt);
     this._steer(input, u, dt);
     // holding the brake when standing still drives backwards
     const back = input.brake > 0.1 && input.throttle < 0.1 && u < 1.2 && !held;
@@ -183,7 +184,7 @@ export class CarBody {
         free = this._abs(w, ahead);
       brake *= free;
       if (drive < 0 && ahead > 0 && stop) drive *= free; // the engine must not lock the wheels either
-      if (input.hand && i > 1) brake = Math.max(brake, hold * 1.6 * input.hand);
+      if (i > 1) brake = Math.max(brake, load * Math.min(grip, 1) * radius * 1.6 * this.slide.pull); // the lever is no stronger on a road with more grip
       const f = roll(
         w,
         { load, grip, radius, inertia: 1.7, along: ahead, across: lv * ca - lu * sa, drive, brake },
@@ -207,6 +208,8 @@ export class CarBody {
     lean += fv * arm;
     fu -= lift * up;
     fv -= lift * tilt;
+    const f = this.slide.apply(input, u, v, lift, { fu, fv, twist: twist + this._help(input, u, v, lift) });
+    ({ fu, fv } = f);
     const fast = Math.hypot(u, v),
       drag = AIR * spec.drag * fast * (1 - 0.35 * this.tow);
     fu -= u * drag + Math.sign(u) * Math.min(Math.abs(u) * 40, mass * 0.12);
@@ -221,7 +224,7 @@ export class CarBody {
     this.vx += ((fu * sin + fv * cos) / mass) * dt;
     this.vz += ((fu * cos - fv * sin) / mass) * dt;
     this.vy += ((lift - down) / mass - G) * dt;
-    this.spin += ((twist + this._help(input, u, v, lift)) / this.inertia) * dt;
+    this.spin += (f.twist / this.inertia) * dt;
     this.pitchRate += (nod / this.pitchInertia - this.pitchRate * 3) * dt;
     this.rollRate += (lean / this.rollInertia - this.rollRate * 3) * dt;
     this.pitch = clamp(this.pitch + this.pitchRate * dt, -0.5, 0.5);
@@ -281,7 +284,7 @@ export class CarBody {
     grip *= clamp(1.06 - 0.06 * (load / w.rest), 0.8, 1.06); // twice the weight does not give twice the grip
     if (i > 1) {
       grip *= 1.04 - 0.05 * spec.slide;
-      if (input.hand) grip *= 0.78;
+      grip *= 1 - 0.22 * this.slide.pull * Math.min(1, 1 / track.arena.grip.road);
     }
     return grip;
   }

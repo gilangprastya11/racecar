@@ -34,39 +34,49 @@ export class DriverHelp {
       v = car.speed;
     this.braking = 0;
     if (v < 3) return input;
-    const steer = lerp(input.steer, this._steer(input.steer, v), how.power * this._sure(input));
-    return { ...input, steer, ...this._brake(input, v) };
+    const need = this._need(input.steer, v),
+      steer = lerp(input.steer, this._steer(need, v), how.power * this._sure());
+    return { ...input, steer, key: input.steer, path: need, ...this._brake(input, v) };
   }
   /** Which way the car goes against the road. Left is positive. */
   _off() {
     const { car } = this;
     return turn(car.track.at(car.s).yaw, Math.atan2(car.vx, car.vz));
   }
-  /** 0 when the driver slides on purpose or has turned round. */
-  _sure(input) {
-    return (1 - input.hand) * (1 - this.car.wild) * clamp((1 - Math.abs(this._off())) / 0.4, 0, 1);
+  /** 0 when the car has turned round. */
+  _sure() {
+    return clamp((1 - Math.abs(this._off())) / 0.4, 0, 1);
   }
-  _steer(want, v) {
+  /** The bend the car should follow now. In a drift it follows the road by itself, and the keys move it across more gently. */
+  _need(want, v) {
     const { car, how } = this,
-      { track, spec } = car,
+      { track, spec, wild } = car,
       grip = G * spec.grip * track.arena.grip.road,
       off = this._off(),
-      most = Math.min(0.5, ACROSS / v);
+      most = Math.min(0.5, (ACROSS * (1 - 0.5 * wild)) / v);
     let angle = want * most;
     // close to the edge you can not push further out, and earlier where the barrier follows at once
     const soon = car.lat + v * Math.sin(off) * 0.5,
-      over = clamp((Math.abs(soon) - Math.min(track.half - 1.6, track.edge - 3)) / 2.4, 0, 1) * how.guard;
+      over =
+        clamp((Math.abs(soon) - Math.min(track.half - 1.6, track.edge - 3)) / 2.4, 0, 1) * lerp(how.guard, 1, wild);
     if (over > 0) angle = lerp(angle, -Math.sign(soon) * most * 0.55, over);
     const a = track.at(car.s + v * 0.12),
       b = track.at(car.s + v * 0.12 + 6),
-      bend = (turn(a.yaw, b.yaw) / 6) * how.follow;
+      bend = (turn(a.yaw, b.yaw) / 6) * lerp(how.follow, 1, wild);
     // it turns quickly to the side of the key that is down; when you let go it does not snap back
-    const fast = (side) => how.soft + clamp(want * side * 3, 0, 1) * 9;
-    const need = clamp(
+    const fast = (side) => lerp(how.soft, 2, wild) + clamp(want * side * 3, 0, 1) * 9;
+    return clamp(
       bend + clamp((angle - off) / SOON, -fast(-1), fast(1)) / v,
       (-grip * 0.97) / (v * v),
       (grip * 0.97) / (v * v),
     );
+  }
+  /** How far to turn the wheels for that bend. */
+  _steer(need, v) {
+    const { car } = this,
+      { track, spec } = car,
+      grip = G * spec.grip * track.arena.grip.road,
+      a = track.at(car.s + v * 0.12);
     const reach = Math.min(0.58, (spec.base * grip * 1.05) / Math.max(v, 5) ** 2 + 0.138);
     // a corner that leans inwards does part of the work, and the tyres only the rest
     const push = (need * v * v - G * Math.sin(a.bank)) / grip;

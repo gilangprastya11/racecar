@@ -13,7 +13,8 @@ const LATE = 0.2, // seconds between seeing and pressing
   THINK = 0.07; // how often the fingers can change
 
 export function person(spec, arena, { help = 'normal', brakes = false, seed = 1, nerve = 0.92, late = LATE, foresight = 0.7, // how well they foresee that the car goes on turning
-    novice = false, onHit = null } = {}) {
+    novice = false, drifts = false, // pulls the handbrake for a moment in every real corner
+    onHit = null } = {}) {
   const track = buildTrack(arena),
     car = new CarBody(spec, track),
     helper = new DriverHelp(car, help, brakes),
@@ -27,8 +28,9 @@ export function person(spec, arena, { help = 'normal', brakes = false, seed = 1,
     far = 0,
     last = car.s,
     t = 0,
-    guess = 1;
-  const m = { time: 0, hits: 0, verge: 0, drift: 0, spins: 0, keys: 0 };
+    guess = 1,
+    pull = 0;
+  const m = { time: 0, hits: 0, verge: 0, drift: 0, spins: 0, keys: 0, angle: 0, whip: 0, pulls: 0, lost: 0 };
   let touching = false,
     spun = false;
   for (; far < track.length && t < 300; t += STEP) {
@@ -53,8 +55,17 @@ export function person(spec, arena, { help = 'normal', brakes = false, seed = 1,
       keys.brake = e.v > want + 3 ? 1 : 0;
       if (novice) [keys.gas, keys.brake] = [1, 0]; // holds the gas all the time
       if (keys.side !== was.side) m.keys++;
+      const sharp = Math.abs(track.at(e.s + e.v * 0.25).curve) > 0.012;
+      if (drifts && sharp && keys.side && pull < -0.6 && e.v > 17) {
+        pull = 0.3;
+        m.pulls++;
+      }
     }
-    car.step(helper.read({ steer: wheel.turn(keys.side, car.speed, STEP), throttle: keys.gas, brake: keys.brake, hand: 0 }));
+    pull -= STEP;
+    if (drifts && pull > -1.5) keys.gas = 1;
+    car.step(helper.read({ steer: wheel.turn(keys.side, car.speed, STEP), throttle: keys.gas, brake: keys.brake, hand: pull > 0 ? 1 : 0 }));
+    m.angle = Math.max(m.angle, Math.abs(car.drift));
+    m.whip = Math.max(m.whip, Math.abs(car.spin));
     let d = car.s - last;
     if (d < -track.length / 2) d += track.length;
     if (d > track.length / 2) d -= track.length;

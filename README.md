@@ -61,7 +61,7 @@ Open http://localhost:3000.
 | Horn | H | B | |
 | Menu | Esc | Start | menu button |
 
-To drift, turn in, tap the handbrake, then keep the gas down and steer the other way. Driving close behind another car makes you faster.
+To drift, steer into a corner, pull the handbrake for a moment and keep the gas down: the car slides round the bend. Steer more or less to change the angle, and let go of the steering to straighten. Driving close behind another car makes you faster.
 
 **Help for the driver** is in the menu, also during a race, each kind by itself. *Steering help* keeps the car steady (*Easy* also follows the road and always brakes, for small children; *Little* leaves most of it to you). *Brake for corners* is automatic until you choose to do it yourself; a red light at the speed shows when the car brakes for you. The *driving line* on the road is blue where your speed is fine, yellow where it is quick, and red where you must brake.
 
