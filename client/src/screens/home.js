@@ -8,13 +8,16 @@ import { btn, dialog, show, toast } from '../app/widgets.js';
 import { racePicker } from './arena-picker.js';
 import { carPicker } from './car-picker.js';
 import { settings } from './menu.js';
+import { musicPlayer } from './music-player.js';
 import { sound } from '../sound/sound.js';
 
-export const corner = (...more) =>
+/** small: without the name of the music. */
+export const corner = ({ small = true } = {}, ...more) =>
   h(
     'nav.corner',
     null,
     ...more,
+    musicPlayer({ small }),
     h('button.icon', { type: 'button', 'aria-label': 'Settings', html: icons.menu, onclick: () => settings() }),
   );
 export const logo = () => h('h1.logo', null, h('span', null, 'Apex'), h('b', null, 'Five'));
@@ -75,7 +78,7 @@ export function home(pin = '') {
   show(
     'home',
     logo(),
-    corner(),
+    corner({ small: false }),
     carPicker(),
     h(
       'section.start',

@@ -6,6 +6,7 @@ Everything the game loads may be used freely. The car designs, names, tracks and
 | --- | --- | --- |
 | Skies, ground textures, rocks, trees and plants | [Poly Haven](https://polyhaven.com) (which ones: `tools/assets/sources.js`) | CC0 |
 | Engines, tyres, crashes, rain, wind, sea, birds, crowd | USC Sound Effects Library on [archive.org](https://archive.org) (which ones: `tools/sound-sources.js`) | CC0 |
+| Music: [Midnight Drive](https://opengameart.org/content/midnight-drive) by congusbongus, [Space City](https://opengameart.org/content/space-city) by MintoDog, [Synth Wave](https://opengameart.org/content/synth-wave) by Alex McCulloch, [Liquid Flame](https://opengameart.org/content/liquid-flame) by Of Far Different Nature | OpenGameArt (files: `tools/music-sources.js`) | CC0 |
 | Lettering: Saira, Archivo | [Fontsource](https://fontsource.org) | SIL Open Font License 1.1 |
 | 3D engine | [three.js](https://threejs.org) | MIT |
 | QR codes | [node-qrcode](https://github.com/soldair/node-qrcode) | MIT |

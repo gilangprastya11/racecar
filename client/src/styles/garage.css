@@ -19,6 +19,22 @@
   right: calc(var(--right) - 8px);
   display: flex;
 }
+.music {
+  display: flex;
+  align-items: center;
+}
+.track {
+  max-width: 34ch;
+  overflow: hidden;
+  color: var(--soft);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.track b {
+  color: var(--paper);
+  font-weight: 600;
+}
 section.car {
   position: absolute;
   left: var(--left);
@@ -189,6 +205,9 @@ section.car {
 }
 
 @media (max-width: 620px) and (orientation: portrait) {
+  .track {
+    display: none;
+  }
   [data-screen='home'] #ui {
     display: flex;
     flex-direction: column;

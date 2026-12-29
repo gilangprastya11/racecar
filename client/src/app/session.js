@@ -6,6 +6,7 @@ import { T, prepare, startPlay, stopPlay } from './theatre.js';
 import { loading, toast } from './widgets.js';
 import { Controls } from '../play/controls.js';
 import { touchPad, watchPad } from '../play/touch-pad.js';
+import { music } from '../sound/music.js';
 import { sound } from '../sound/sound.js';
 import { home } from '../screens/home.js';
 import { lobby } from '../screens/lobby.js';
@@ -82,6 +83,7 @@ async function enterRace(race) {
   const mine = ++round;
   early = [];
   $('dialog')?.close();
+  music.rest();
   try {
     const play = await startPlay({
       race,
@@ -148,6 +150,7 @@ function route() {
   loading(null);
   stopPlay();
   sound.stop();
+  music.back();
   if (S.room.stage === 'podium' && S.result) return podium();
   if (S.solo) return quit();
   prepare(S.room.cfg.arena).catch(() => {}); // be ready before the host starts
@@ -163,6 +166,7 @@ export function quit() {
   $('.offline')?.remove();
   stopPlay();
   sound.stop();
+  music.back();
   Object.assign(S, { room: null, you: null, pin: '', result: null, solo: false });
   history.replaceState(null, '', location.pathname);
   lock?.release?.();

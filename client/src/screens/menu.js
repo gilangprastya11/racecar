@@ -4,6 +4,7 @@ import { S, hosting, isTouch, prefs } from '../app/state.js';
 import { T, reload } from '../app/theatre.js';
 import { net, quit, raceAlone } from '../app/session.js';
 import { btn, choice, dialog } from '../app/widgets.js';
+import { music } from '../sound/music.js';
 import { sound } from '../sound/sound.js';
 
 const onOff = [
@@ -26,11 +27,15 @@ function rows() {
     prefs.volume = volume.value;
     sound.unlock();
     sound.volume(Number(volume.value));
+    music.level();
   });
+  const tune = h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: prefs.music, 'aria-label': 'Music' });
+  tune.addEventListener('input', () => music.set(tune.value));
   return h(
     'div.rows.settings',
     null,
     h('div.row', null, h('span', null, 'Volume'), volume),
+    racing ? null : h('div.row', null, h('span', null, 'Music'), tune),
     racing
       ? null
       : choice(

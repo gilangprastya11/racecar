@@ -112,6 +112,6 @@ export function lobby() {
       ? btn('Start the race', () => net.send({ k: 'start' }), 'go', { disabled: !enough })
       : h('p.wait', { role: 'status' }, `${r.people.find((p) => p.id === r.host)?.name ?? 'The host'} starts the race`),
   );
-  show('lobby', corner(h('button.icon.text-key', { type: 'button', onclick: quit }, 'Leave')), car, panel);
+  show('lobby', corner({}, h('button.icon.text-key', { type: 'button', onclick: quit }, 'Leave')), car, panel);
   panel.scrollTop = scroll;
 }

@@ -11,6 +11,7 @@ export const icons = {
   reset: svg(['M4 12a8 8 0 1 0 2.6-5.9', 'M4 4v5h5']),
   menu: svg(['M5 7h14', 'M5 12h14', 'M5 17h14']),
   sound: svg(['M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z', 'M15.5 9a4.5 4.5 0 0 1 0 6', 'M18 6.5a8 8 0 0 1 0 11']),
+  next: svg(['M5 6l9 6-9 6z', 'M18.5 6v12']),
   mute: svg(['M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z', 'M16 9.5l5 5', 'M21 9.5l-5 5']),
   full: svg(['M4 9V4h5', 'M20 9V4h-5', 'M4 15v5h5', 'M20 15v5h-5']),
   close: svg(['M6 6l12 12', 'M18 6L6 18']),
