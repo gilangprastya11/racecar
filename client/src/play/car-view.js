@@ -92,11 +92,13 @@ export class CarView {
       const lamp = new THREE.SpotLight('#e6efff', 34, 75, 0.62, 0.85, 1.05);
       lamp.position.set(0, 0.85, size[2] / 2 - 0.3);
       lamp.target.position.set(0, -0.6, 26);
-      this.model.add(lamp, lamp.target);
+      // not a part of the car: whatever hides the car would change the number of lights, and then every shader is built again
+      this.headlight = new THREE.Group().add(lamp, lamp.target);
     }
     this._flames();
     this.group.add(this.model, this.ground);
-    o.world.scene.add(this.group);
+    o.world.addCar(this.group);
+    if (this.headlight) o.world.scene.add(this.headlight);
     if (o.world.mirror) o.world.mirror.hide.push(this.ground);
     this.model.lights(true);
     this.left = 0; // smoke that is still owed
@@ -150,6 +152,10 @@ export class CarView {
     this.pose = p;
     this.group.position.set(p.x, p.y - spec.tall, p.z);
     model.rotation.y = p.yaw;
+    if (this.headlight) {
+      this.headlight.position.copy(this.group.position);
+      this.headlight.rotation.y = p.yaw;
+    }
     ground.rotation.set(-p.pitch, p.yaw, p.roll, 'YXZ');
     ground.visible = !p.air;
     if (this.lamp) {
@@ -201,7 +207,7 @@ export class CarView {
     const { puffs, marks, surface, world } = this.o,
       quick = Math.hypot(p.vx, p.vz);
     if (p.ghost || p.air) {
-      for (let i = 0; i < 4; i++) marks.draw(`${this.key}${i}`, 0, 0, 0);
+      for (let i = 0; i < 4; i++) marks.draw(`${this.key}${i}`, 0, 0, 0, 0);
       return;
     }
     const wild = world.quality.smoke;
@@ -212,6 +218,7 @@ export class CarView {
       marks.draw(
         `${this.key}${i}`,
         foot.x,
+        foot.y,
         foot.z,
         off ? (quick > 3 ? 0.5 * surface.markPower : 0) : w.slide * surface.markPower,
       );
@@ -272,9 +279,8 @@ export class CarView {
   dispose() {
     this.group.removeFromParent();
     this.model.dispose();
-    this.group.traverse((o) => {
-      if (o.isSpotLight) o.dispose();
-    });
+    this.headlight?.removeFromParent();
+    this.headlight?.children[0].dispose();
     this.tail.dispose();
     this.fire?.dispose();
   }

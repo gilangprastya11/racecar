@@ -89,10 +89,24 @@ export class Stage {
     this.screen.show(world);
     this.screen.setDrops(this.lens ? this.lens.target.texture : null);
   }
+  /** Builds all shaders of the world side by side. Without this the first picture freezes the page for seconds. */
+  async warm() {
+    const { renderer: r, world, camera, screen } = this;
+    if (!world || this.lost) return;
+    this.warming = true;
+    try {
+      r.setRenderTarget(screen.main); // shaders depend on where they draw
+      const built = r.compileAsync(world.scene, camera);
+      r.setRenderTarget(null);
+      await Promise.race([built, new Promise((ok) => setTimeout(ok, 25000))]);
+    } finally {
+      this.warming = false;
+    }
+  }
   /** own: the car that gets live reflections: { at: Vector3, hide: [objects] }. */
   render(dt, own = null) {
     const { renderer: r, world, camera, screen } = this;
-    if (!world || this.lost) return;
+    if (!world || this.lost || this.warming) return;
     r.info.reset();
     camera.updateMatrixWorld();
     world.update(dt, camera, own?.at ?? camera.position);

@@ -72,6 +72,8 @@ export async function startPlay(o) {
   progress(0.05);
   const w = await prepare(race.arena, (v) => progress(v * 0.9));
   const play = await Play.make({ ...o, stage: T.stage, world: w });
+  progress(0.92);
+  await T.stage.warm();
   T.play = play;
   $('#ui').replaceChildren(play.hud.el);
   S.screen = 'race';
