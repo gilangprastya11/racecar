@@ -34,11 +34,12 @@ export class Bank {
     s.start(0, start + 0.03 + at * long * 0.98);
     return s;
   }
-  hit(buffer, [start, samples], rate = 1) {
+  /** wait: seconds until it begins. */
+  hit(buffer, [start, samples], rate = 1, wait = 0) {
     const s = this.ctx.createBufferSource();
     s.buffer = buffer;
     s.playbackRate.value = rate;
-    s.start(0, start + 0.02, samples / RATE + 0.05);
+    s.start(wait && this.ctx.currentTime + wait, start + 0.02, samples / RATE + 0.05);
     return s;
   }
 }

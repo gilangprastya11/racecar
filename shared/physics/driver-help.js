@@ -10,7 +10,7 @@ const G = 9.81;
 export const HELP = {
   easy: { power: 1, follow: 0.85, care: 0.8, always: true, guard: 1, soft: 9 }, // small children can finish a lap
   normal: { power: 1, follow: 0.4, care: 1.05, guard: 0.2, soft: 0.14 }, // forgives, but somebody has to steer
-  off: { power: 0, follow: 0, care: 1.05, guard: 0, soft: 9 },
+  off: { power: 0.7, follow: 0.2, care: 1.05, guard: 0, soft: 9 }, // little help; with none at all, keys are too coarse for these speeds
 };
 const ACROSS = 7.5, // metres a second across the road with full steering
   CALM = 0.15, // how strongly the wheels stop a turn that nobody asked for
@@ -25,7 +25,7 @@ export class DriverHelp {
   }
   set(level, brakes = false) {
     this.how = HELP[level] ?? HELP.normal;
-    this.car.calm = this.how.power > 0; // the gas alone does not start a slide
+    this.car.calm = true; // the gas alone does not start a slide
     this.safe = brakes || this.how.always ? speeds(this.car, this.car.track, this.how.care) : null;
   }
   /** Returns the input for the car. */
@@ -34,9 +34,7 @@ export class DriverHelp {
       v = car.speed;
     this.braking = 0;
     if (v < 3) return input;
-    const steer = how.power
-      ? lerp(input.steer, this._steer(input.steer, v), how.power * this._sure(input))
-      : input.steer;
+    const steer = lerp(input.steer, this._steer(input.steer, v), how.power * this._sure(input));
     return { ...input, steer, ...this._brake(input, v) };
   }
   /** Which way the car goes against the road. Left is positive. */

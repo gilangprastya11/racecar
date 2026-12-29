@@ -1,5 +1,6 @@
 // Arenas where the cars are toys. The cars keep their real size and the house is built 32 times too big:
 // a car of 4.5 metres stands for a toy of 14 centimetres, and one metre of the house is 32 metres here.
+// grip and top: the cars cling to the track and have a top speed in km/h, so that the speed stays level through the corners.
 // lean: how much corners lean inwards, and the most they may. kerbs: false for a plastic track.
 // decks: pieces of the road, from s to s, that stand on legs above the ground.
 // lip: how far the edges of a plastic track curve up, in metres.
@@ -14,7 +15,8 @@ export const TOY_ARENAS = {
     width: 12,
     verge: 1.4,
     start: 120,
-    grip: { road: 0.94, verge: 0.66 },
+    grip: { road: 6, verge: 4.2 },
+    top: 150,
     drag: 1.6,
     bumps: 0.012,
     lean: [4, 0.13],
@@ -53,7 +55,8 @@ export const TOY_ARENAS = {
     width: 14,
     verge: 0.2,
     start: 122,
-    grip: { road: 1.04, verge: 1 },
+    grip: { road: 6.2, verge: 6 },
+    top: 150,
     drag: 0,
     bumps: 0,
     lean: [7, 0.2],
@@ -91,7 +94,8 @@ export const TOY_ARENAS = {
     width: 14.2,
     verge: 0.2,
     start: 122,
-    grip: { road: 1.1, verge: 1 },
+    grip: { road: 5.7, verge: 5.5 },
+    top: 150,
     drag: 0,
     bumps: 0,
     lean: [9, 0.26],

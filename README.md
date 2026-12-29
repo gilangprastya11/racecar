@@ -63,7 +63,7 @@ Open http://localhost:3000.
 
 To drift, turn in, tap the handbrake, then keep the gas down and steer the other way. Driving close behind another car makes you faster.
 
-**Help for the driver** is in the menu, also during a race, each kind by itself. *Steering help* keeps the car steady (*Easy* also follows the road and always brakes, for small children; *Off* gives you the raw car). *Brake for corners* is automatic until you choose to do it yourself; a red light at the speed shows when the car brakes for you. The *driving line* on the road is blue where your speed is fine, yellow where it is quick, and red where you must brake.
+**Help for the driver** is in the menu, also during a race, each kind by itself. *Steering help* keeps the car steady (*Easy* also follows the road and always brakes, for small children; *Little* leaves most of it to you). *Brake for corners* is automatic until you choose to do it yourself; a red light at the speed shows when the car brakes for you. The *driving line* on the road is blue where your speed is fine, yellow where it is quick, and red where you must brake.
 
 Music plays outside the race; it starts with your first press, and the buttons at the top right skip a track or turn it off. Settings also has the volume of both, picture quality, less camera motion, a gas pedal for phones, and arrow buttons for steering.
 

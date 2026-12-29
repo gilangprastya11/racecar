@@ -82,7 +82,7 @@ function rows() {
       [
         ['full', 'On'],
         ['brake', 'Braking only'],
-        ['off', 'Off'],
+        ['off', 'Little'],
       ],
       prefs.line,
       (v) => {

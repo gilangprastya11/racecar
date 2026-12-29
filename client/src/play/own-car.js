@@ -24,6 +24,8 @@ export class OwnCar {
     this.wrong = 0; // how long you have been going the wrong way
     this.bump = 0; // strength of the last hit, for sound, sparks and camera
     this.bumpAt = null;
+    this.bumpOn = 'wall'; // or 'car'
+    this.bumpSide = 0; // -1 left to 1 right
     this.pilot = null; // drives for you after the finish
     this.last = {};
     const s = unpack(entry.state);
@@ -70,6 +72,7 @@ export class OwnCar {
       b.step(this.pilot || held ? input : this.help.read(input), held);
       if (b.hit > this.bump)
         this._bumped(
+          'wall',
           b.hit,
           b.x + Math.cos(b.yaw) * Math.sign(b.lat) * 0.95,
           b.z - Math.sin(b.yaw) * Math.sign(b.lat) * 0.95,
@@ -78,16 +81,19 @@ export class OwnCar {
         for (const o of others) {
           if (!o.solid) continue;
           const hard = touch(b, o);
-          if (hard > this.bump) this._bumped(hard, (b.x + o.x) / 2, (b.z + o.z) / 2);
+          if (hard > this.bump) this._bumped('car', hard, (b.x + o.x) / 2, (b.z + o.z) / 2);
         }
       this.rest -= STEP;
     }
     if (!held) this._watch(dt, input);
     this.ghost = Math.max(0, this.ghost - dt);
   }
-  _bumped(v, x, z) {
+  _bumped(on, v, x, z) {
+    const b = this.body;
     this.bump = v;
-    this.bumpAt = { x, y: this.body.y - this.spec.tall * 0.3, z };
+    this.bumpOn = on;
+    this.bumpSide = clamp((z - b.z) * Math.sin(b.yaw) - (x - b.x) * Math.cos(b.yaw), -1, 1);
+    this.bumpAt = { x, y: b.y - this.spec.tall * 0.3, z };
   }
   /** Behind another car there is less wind. */
   _tow(others) {

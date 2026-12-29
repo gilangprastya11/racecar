@@ -9,7 +9,7 @@ if (process.argv[1]?.endsWith("sounds-get.js")) await Promise.all(
   Array.from({ length: 3 }, async () => {
     while (todo.length) {
       const [key, [item, file]] = todo.shift(),
-        url = `https://archive.org/download/${item}/${file.split('/').map(encodeURIComponent).join('/')}.mp3`;
+        url = !file ? item : `https://archive.org/download/${item}/${file.split('/').map(encodeURIComponent).join('/')}.mp3`;
       const load = () =>
         fetch(url, { signal: AbortSignal.timeout(45000) })
           .then((r) => (r.ok ? r.arrayBuffer() : null))

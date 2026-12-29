@@ -121,7 +121,7 @@ export class CarBody {
     this._steer(input, u, dt);
     // holding the brake when standing still drives backwards
     const back = input.brake > 0.1 && input.throttle < 0.1 && u < 1.2 && !held;
-    const gas = held ? 0 : input.throttle,
+    const gas = held ? 0 : input.throttle * this._room(u),
       stop = held ? 1 : back ? 0 : input.brake;
     this.braking = back ? 0 : input.brake;
     const rear = (wheels[2].spin + wheels[3].spin) / 2,
@@ -201,8 +201,10 @@ export class CarBody {
     // slopes pull the car down
     const up = (grounds[0] + grounds[1] - grounds[2] - grounds[3]) / 2 / spec.base,
       tilt = (grounds[0] + grounds[2] - grounds[1] - grounds[3]) / 2 / spec.track;
-    nod += fu * tall;
-    lean += fv * tall;
+    // with more grip than a real tyre has, the body must not tip over
+    const arm = tall / Math.max(1, track.arena.grip.road);
+    nod += fu * arm;
+    lean += fv * arm;
     fu -= lift * up;
     fv -= lift * tilt;
     const fast = Math.hypot(u, v),
@@ -213,7 +215,7 @@ export class CarBody {
     const ground = wheels.reduce((sum, w) => sum + (w.ground === 'verge' ? 0.25 : 0), 0);
     fu -= Math.sign(u) * Math.min(Math.abs(u) * 200, ground * mass * track.arena.drag); // sand, grass and snow slow you down
 
-    this.boost = u > 1 && !held && !this.air && track.boost(this.s, this.lat);
+    this.boost = u > 1 && !held && !this.air && this._room(u / 1.12) > 0 && track.boost(this.s, this.lat);
     if (this.boost) fu += mass * BOOST.push;
 
     this.vx += ((fu * sin + fv * cos) / mass) * dt;
@@ -247,6 +249,11 @@ export class CarBody {
     }
   }
 
+  /** Toy cars have a top speed that suits their track, so that the speed stays level: 1 is all of the gas, 0 none. */
+  _room(u) {
+    const { top } = this.track.arena;
+    return top ? clamp(((top / 3.6) * (this.spec.top / 332) ** 0.3 - u) / 2, 0, 1) : 1;
+  }
   /** The wheels turn less at speed, and point themselves into a slide a little. */
   _steer(input, u, dt) {
     const { spec } = this,

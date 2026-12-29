@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { clamp } from '../../../shared/maths.js';
 import { prefs } from '../app/state.js';
 import { Bank, clips } from './bank.js';
+import { CrashSound } from './crash-sound.js';
 import { EngineSound } from './engine-sound.js';
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -12,7 +13,7 @@ class Sound {
     this.ctx = null;
     this.engines = new Map();
     this.on = false;
-    this.lastCrash = 0;
+    this.crashes = new CrashSound(this);
     this.side = new THREE.Vector3();
   }
   /** Browsers allow sound only after a press. */
@@ -55,6 +56,8 @@ class Sound {
     this.fx = fx;
     this.file = engines;
     this.arena = arena;
+    this.plastic = arena === 'lounge' || arena === 'circuit';
+    this.crashes.stop();
     this.beds = [];
     const { ctx, bank } = this;
     const bed = (buffer, clip, pan, at) => {
@@ -94,9 +97,9 @@ class Sound {
     for (const s of this.beds ?? []) s.stop();
     this.beds = [];
   }
-  _hit(clip, { gain = 1, rate = 1, pan = 0, buffer = this.fx } = {}) {
+  _hit(clip, { gain = 1, rate = 1, pan = 0, wait = 0, buffer = this.fx } = {}) {
     if (!this.ctx || !buffer || !clip) return;
-    const s = this.bank.hit(buffer, clip, rate),
+    const s = this.bank.hit(buffer, clip, rate, wait),
       g = this.ctx.createGain(),
       p = this.ctx.createStereoPanner();
     g.gain.value = gain;
@@ -131,7 +134,10 @@ class Sound {
         e.stop();
         this.engines.delete(id);
       }
-    if (own) this._tyres(own);
+    if (own) {
+      this._tyres(own);
+      this.crashes.update(dt, Math.hypot(own.vx, own.vz) / 85, this.tyres.scrape, this.plastic);
+    }
     this._nature(dt);
   }
   _shift(c, e) {
@@ -147,7 +153,7 @@ class Sound {
       off = p.air ? 0 : p.wheels.filter((w) => w.ground === 'verge').length / 4,
       wet = this.arena === 'neon',
       snow = this.arena === 'alps',
-      plastic = this.arena === 'lounge' || this.arena === 'circuit',
+      { plastic } = this,
       push = p.boost ? 1 : 0,
       t = this.tyres,
       set = (k, g, rate = 1, tone = 18000) => {
@@ -180,14 +186,12 @@ class Sound {
       rate: 0.94 + Math.random() * 0.12,
     });
   }
-  crash(v) {
-    if (!this.ready || this.ctx.currentTime - this.lastCrash < 0.22) return;
-    this.lastCrash = this.ctx.currentTime;
-    const hard = v > 4.5;
-    this._hit(pick(hard ? clips.hits.crash : clips.hits.knock), {
-      gain: clamp(v / (hard ? 11 : 5), 0.12, 1),
-      rate: 0.9 + Math.random() * 0.2,
-    });
+  /** v: how hard, in metres a second. what: 'car' or 'wall'. side: -1 left to 1 right. */
+  crash(v, what, side) {
+    if (this.ready) this.crashes.hit(v, { what, side, plastic: this.plastic });
+  }
+  scrape() {
+    this.crashes.scrape();
   }
   beep(go) {
     this._hit(clips.hits[go ? 'go' : 'count'][0], { gain: 0.55, rate: go ? 1.5 : 1 });

@@ -22,16 +22,14 @@ await Promise.all(
       let last = -9;
       const { own } = window.__game.T.play,
         was = own._bumped.bind(own);
-      own._bumped = (v, ...a) => {
+      own._bumped = (on, v, ...a) => {
         const now = window.__game.T.play.clock.t;
         if (v > 1 && now - last > 0.3) {
-          seen[own.body.hit > 1 ? 'wall' : 'cars']++;
-          seen.at.push(
-            `${now.toFixed(1)}s ${Math.round(own.body.s)}m ${own.body.hit > 1 ? 'wall' : 'car'} ${v.toFixed(1)}`,
-          );
+          seen[on === 'wall' ? 'wall' : 'cars']++;
+          seen.at.push(`${now.toFixed(1)}s ${Math.round(own.body.s)}m ${on} ${v.toFixed(1)}`);
         }
         if (v > 1) last = now;
-        was(v, ...a);
+        was(on, v, ...a);
       };
     });
     await page.keyboard.down('ArrowUp');

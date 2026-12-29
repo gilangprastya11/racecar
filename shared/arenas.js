@@ -1,7 +1,8 @@
 // The arenas: where the road goes and how it feels under the tyres.
 // path: corners of the road as [x, z, corner radius, height]. Straights join them, arcs round them off.
 // width: of the road. verge: how far you can leave the road before you touch the barrier.
-// grip: of the road, kerb and verge against a dry road. bumps: height of the unevenness in metres.
+// grip: of the road, kerb and verge against a real dry road. Far more than real, so that corners are taken fast.
+// bumps: height of the unevenness in metres.
 import { TOY_ARENAS } from './toy-arenas.js';
 
 export const ARENAS = {
@@ -13,7 +14,7 @@ export const ARENAS = {
     width: 17,
     verge: 2.6,
     start: 330,
-    grip: { road: 0.8, verge: 0.72 },
+    grip: { road: 5.5, verge: 4.9 },
     drag: 0.4,
     bumps: 0.006,
     lean: [0, 0],
@@ -39,7 +40,7 @@ export const ARENAS = {
     width: 11.5,
     verge: 1.9,
     start: 120,
-    grip: { road: 1, verge: 0.62 },
+    grip: { road: 5, verge: 3.1 },
     drag: 1.6,
     bumps: 0.01,
     path: [
@@ -71,7 +72,7 @@ export const ARENAS = {
     width: 14,
     verge: 3.4,
     start: 260,
-    grip: { road: 1.02, verge: 0.6 },
+    grip: { road: 5, verge: 3 },
     drag: 1.8,
     bumps: 0.007,
     path: [
@@ -98,7 +99,7 @@ export const ARENAS = {
     width: 15,
     verge: 6,
     start: 300,
-    grip: { road: 0.98, verge: 0.5 },
+    grip: { road: 4.2, verge: 2.2 },
     drag: 3.2,
     bumps: 0.012,
     path: [
@@ -124,7 +125,7 @@ export const ARENAS = {
     width: 13,
     verge: 3.6,
     start: 240,
-    grip: { road: 0.7, verge: 0.42 },
+    grip: { road: 4, verge: 2.4 },
     drag: 3.6,
     bumps: 0.009,
     path: [

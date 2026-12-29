@@ -268,10 +268,10 @@ export class Play {
     if (hard > 0.8) {
       view.sparks(own.bumpAt, 10 + hard * 5);
       this.cam.hit(hard);
-      this.sound.crash(hard);
+      this.sound.crash(hard, own.bumpOn, own.bumpSide);
     } else if (quick > 10) {
       view.sparks(own.bumpAt, Math.random() < dt * 60 ? Math.ceil(quick / 14) : 0);
-      this.sound.crash(0.8);
+      this.sound.scrape();
     }
   }
   _camera(dt, t, p) {

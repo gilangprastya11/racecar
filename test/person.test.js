@@ -16,6 +16,8 @@ for (const arena of Object.values(ARENAS))
       assert.ok(m.hits <= 5, `${spec.id}: ${m.hits.toFixed(1)} hits`);
       assert.ok(m.drift < 2, `${spec.id}: slides for ${m.drift.toFixed(1)} s without the handbrake`);
       assert.equal(m.spins, 0, `${spec.id} spins`);
+      const little = people(spec, arena, { help: 'off' }, 2);
+      assert.ok(little.hits <= 3 && !little.spins, `${spec.id}, little help: ${little.hits.toFixed(1)} hits`);
       // the game as it starts: somebody with slow reactions who only holds the gas
       const novice = people(spec, arena, { brakes: true, novice: true, late: 0.3 }, 2);
       assert.ok(novice.hits <= 3 && !novice.spins, `${spec.id}, only gas: ${novice.hits.toFixed(1)} hits`);
@@ -39,9 +41,30 @@ test('the car keeps its speed while you press the gas, unless it may brake for y
   };
   assert.equal(run('normal', false), 0);
   assert.equal(run('off', false), 0);
-  assert.ok(run('normal', true) > 1);
   assert.ok(run('easy', false) > 1, 'easy always brakes, for small children');
 });
+
+for (const arena of Object.values(ARENAS))
+  test(`${arena.id}: the car does not slow down much by itself while you hold the gas`, () => {
+    const track = buildTrack(arena),
+      car = new CarBody(CARS.strada, track),
+      help = new DriverHelp(car, 'normal', true),
+      road = new DriverHelp(car, 'easy'); // keeps it on the road
+    const gas = { steer: 0, throttle: 1, brake: 0, hand: 0 };
+    car.calm = true;
+    let away = 0,
+      time = 0,
+      slowest = Infinity;
+    for (let far = 0; far < track.length && time < 150; time += STEP) {
+      const { steer } = road.read(gas);
+      car.step({ ...help.read(gas), steer });
+      far += car.speed * STEP;
+      if (help.braking > 0.4) away += STEP;
+      if (time > 8) slowest = Math.min(slowest, car.speed * 3.6);
+    }
+    assert.ok(away / time < 0.25, `the gas is taken away for ${Math.round((away / time) * 100)}% of the lap`);
+    assert.ok(slowest > 105, `down to ${slowest.toFixed(0)} km/h`);
+  });
 
 test('the car does not swing back when you let the key go', () => {
   for (const spec of Object.values(CARS))

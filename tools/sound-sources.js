@@ -1,4 +1,4 @@
-// Open recordings from archive.org, all CC0 or public domain. name: [item, file without .mp3]
+// Open recordings, all CC0 or public domain. name: [item on archive.org, file without .mp3], or [address]
 export const SOURCES = {
   fast1: ['Red_Library_Cars_2', 'R03-47-Fast Auto Engine, Constant'],
   fast2: ['Red_Library_Cars_3', 'R20-37-Constant Fast Car Engine'],
@@ -16,9 +16,16 @@ export const SOURCES = {
   squeal: ['Red_Library_Cars_2', 'R04-05-Car with Tires Squealing'],
   dirt: ['SSE_Library_VEHICLES', 'SKID/VEHSkid_Car skid on dirt; no engine_CS_USC'],
   crashHeavy: ['SSE_Library_VEHICLES', 'CAR/VEHCar-CRASH_Heavy automobile crash_CS_USC'],
-  crashShort: ['SSE_Library_VEHICLES', 'CAR/VEHCar-CRASH_Heavy short car crash_CS_USC'],
-  crashFence: ['SSE_Library_VEHICLES', 'CAR/VEHCar-CRASH_Car in and run into metal fence_CS_USC'],
-  crashBins: ['GOLD_TAPE_26_Crashes', 'G26-17-Car Crashing into Trash Cans'],
+  bump: ['SSE_Library_METAL', 'CRASH & DEBRIS/METLCrsh_Two cars crash foley; good metallic bump_CS_USC'],
+  fourCrashes: ['SSE_Library_METAL', 'IMPACT/METLImpt_Car Crashes; four versions_CS_USC'],
+  sweetener: ['SSE_Library_METAL', 'IMPACT/METLImpt_Car crash metal sweetener_CS_USC'],
+  swipe: ['SSE_Library_METAL', 'IMPACT/METLImpt_Car crash sweetener; sideswiping fender_CS_USC'],
+  crunch: ['SSE_Library_METAL', 'IMPACT/METLImpt_Metal foley for car crash; much crunching_CS_USC'],
+  hood: ['SSE_Library_METAL', 'IMPACT/METLImpt_Man falling on car hood; foley_CS_USC'],
+  scrapes: ['SSE_Library_METAL', 'FRICTION/METLFric_Sliding metal scrapes_CS_USC'],
+  bigCrash: ['SSE_Library_DESTRUCTION', 'CRASH & DEBRIS/DESTRCrsh_Big heavy car crash_CS_USC'],
+  glassCrash: ['SSE_Library_DESTRUCTION', 'CRASH & DEBRIS/DESTRCrsh_Big auto car crash with glass_CS_USC'],
+  bricks: ['https://opengameart.org/sites/default/files/bricks.ogg'],
   pipes: ['GOLD_TAPE_26_Crashes', 'G26-10-Iron Pipes Dropping'],
   blowout: ['SSE_Library_VEHICLES', 'TIRE/VEHTire_Car tire blows out; very sharp like gun_CS_USC'],
   gear: ['SSE_Library_VEHICLES', 'MISC/VEHMisc_Car gear shift lever_CS_USC'],

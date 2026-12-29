@@ -44,13 +44,15 @@ export function racingLine(track) {
   return line;
 }
 
+const SOFT = 22; // hardest braking before a corner, m/s2
 /** How fast the car may be at every sample, looking at the corners that follow. */
 export function speeds(car, track, care) {
   const { bend } = racingLine(track),
     n = track.count,
     v = new Float64Array(n),
     { spec } = car;
-  const g = spec.grip * track.arena.grip.road * 9.81 * care;
+  const g = spec.grip * track.arena.grip.road * 9.81 * care,
+    brake = Math.min(g * 0.64, SOFT); // the tyres could do more, but that is a jolt
   for (let i = 0; i < n; i++) {
     const k = Math.max(bend[i], 1e-4),
       wing = (0.6 * spec.wing) / spec.mass; // the wing helps in fast corners
@@ -59,7 +61,7 @@ export function speeds(car, track, care) {
   for (let round = 0; round < 2; round++)
     for (let i = n - 1; i >= 0; i--) {
       const next = v[(i + 1) % n];
-      v[i] = Math.min(v[i], Math.sqrt(next * next + 2 * g * 0.64 * track.step));
+      v[i] = Math.min(v[i], Math.sqrt(next * next + 2 * brake * track.step));
     }
   return v;
 }
@@ -93,7 +95,7 @@ export class Bot {
     this.side += (over * 3.4 - this.side) * (1 - Math.exp(-(over ? 2.2 : 0.7) * dt));
     const ahead = 5 + v * 0.34,
       at = wrap(Math.round((car.s + ahead) / track.step), n);
-    const room = track.half - 1.3,
+    const room = Math.min(track.half - 1.3, track.edge - 2.4), // on toy tracks the wall stands beside the road
       lat = clamp(this.line[at] + this.side, -room, room);
     const aim = track.at(car.s + ahead),
       x = aim.x + Math.cos(aim.yaw) * lat,
