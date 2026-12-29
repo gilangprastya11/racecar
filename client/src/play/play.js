@@ -65,7 +65,7 @@ export class Play {
         });
       view.key = c.id;
       this.views.set(c.id, view);
-      if (own) this.own = new OwnCar(c, this.track);
+      if (own) this.own = new OwnCar(c, this.track, o.help);
       else this.rivals.set(c.id, new Rival(c, this.track));
     }
     const mine = this.entries.get(you);

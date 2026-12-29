@@ -45,7 +45,7 @@ export function racingLine(track) {
 }
 
 /** How fast the car may be at every sample, looking at the corners that follow. */
-function speeds(car, track, care) {
+export function speeds(car, track, care) {
   const { bend } = racingLine(track),
     n = track.count,
     v = new Float64Array(n),

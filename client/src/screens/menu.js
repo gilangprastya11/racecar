@@ -47,6 +47,19 @@ function rows() {
             reload();
           },
         ),
+    choice(
+      'Driving help',
+      [
+        ['easy', 'Easy'],
+        ['normal', 'Normal'],
+        ['off', 'Off'],
+      ],
+      prefs.help,
+      (v) => {
+        prefs.help = v;
+        T.play?.own?.help.set(v);
+      },
+    ),
     choice('Less camera motion', onOff, prefs.calm, (v) => {
       prefs.calm = v;
       if (T.play) T.play.calm = T.play.cam.calm = !!v;

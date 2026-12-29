@@ -1,16 +1,18 @@
 // Barriers beside the road. The car glances off and keeps going along them.
 const BOUNCE = 0.12,
-  RUB = 0.16;
+  RUB = 0.16,
+  SCRAPE = 7; // metres a second lost every second along the barrier
 
 /** Pushes a car back between the barriers. Returns how hard it hit, in metres a second. */
-export function walls(car) {
+export function walls(car, dt) {
   const { track, spec } = car,
     [wide, , long] = spec.size;
   const road = track.at(car.s).yaw,
     rel = car.yaw - road,
     c = Math.cos(rel),
     s = Math.sin(rel);
-  let hit = 0;
+  let hit = 0,
+    touching = false;
   for (const a of [long * 0.47, -long * 0.47])
     for (const b of [wide * 0.47, -wide * 0.47]) {
       // corner of the car, along and across the road
@@ -18,6 +20,7 @@ export function walls(car) {
         side = Math.sign(lat),
         deep = Math.abs(lat) - track.edge;
       if (deep <= 0) continue;
+      touching = true;
       const lx = Math.cos(road),
         lz = -Math.sin(road); // to the left of the road
       car.x -= lx * side * deep;
@@ -44,5 +47,11 @@ export function walls(car) {
       car.vz -= fz * rub;
       hit = Math.max(hit, out);
     }
+  const fast = Math.hypot(car.vx, car.vz);
+  if (touching && fast > 8) {
+    const left = 1 - (SCRAPE * dt) / fast;
+    car.vx *= left;
+    car.vz *= left;
+  }
   return hit;
 }

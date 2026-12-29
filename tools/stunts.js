@@ -18,6 +18,7 @@ await Promise.all(
           p = track.place(s, -2);
         own.body.put({ x: p.x, z: p.z, yaw: track.at(s).yaw, s, lat: -2 }, v);
         cam.jump();
+        own.help.set('off');
         controls.read = () => ({ steer: 0, throttle: 0, brake: 0, hand: 0, ...i });
       }, [at, speed, input]);
     const shot = (n) => page.screenshot({ path: `shots/stunt-${arena}-${n}.jpg`, type: 'jpeg', quality: 85 });

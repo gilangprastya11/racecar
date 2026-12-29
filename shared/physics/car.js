@@ -15,6 +15,7 @@ export class CarBody {
   constructor(spec, track) {
     this.spec = spec;
     this.track = track;
+    this.calm = false; // set by the driving help
     this.engine = new Engine(spec);
     const { base, front, track: wide, mass, size } = spec;
     this.inertia = (mass * (size[2] ** 2 + size[0] ** 2)) / 13;
@@ -112,7 +113,9 @@ export class CarBody {
 
     // is the driver asking for a slide? Steering into the corner with a lot of throttle or the handbrake
     const into = clamp(-Math.sign(this.drift) * input.steer * 1.6, 0, 1);
-    this.wild = ease(this.wild, into * Math.max(input.hand, smooth(0.6, 0.95, input.throttle)), 7, dt);
+    // with driving help the gas can keep a slide going, but only the handbrake starts one
+    const gasSlides = this.calm && this.wild < 0.35 ? 0 : smooth(0.6, 0.95, input.throttle);
+    this.wild = ease(this.wild, into * Math.max(input.hand, gasSlides), 7, dt);
     this._steer(input, u, dt);
     // holding the brake when standing still drives backwards
     const back = input.brake > 0.1 && input.throttle < 0.1 && u < 1.2 && !held;
@@ -231,7 +234,7 @@ export class CarBody {
     this.s = at.s;
     this.lat = at.lat;
     this.i = at.i;
-    this.hit = Math.max(this.hit, walls(this));
+    this.hit = Math.max(this.hit, walls(this, dt));
     const floor = track.height(this.s, this.lat) + tall - 0.12;
     if (this.y < floor) {
       this.y = floor;

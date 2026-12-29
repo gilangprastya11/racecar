@@ -54,7 +54,9 @@ Open http://localhost:3000.
 
 To drift, turn in, tap the handbrake, then keep the gas down and steer the other way. Driving close behind another car makes you faster.
 
-Settings has picture quality, less camera motion, a gas pedal for phones, and arrow buttons for steering.
+**Driving help** is in the settings. *Normal* steadies the car, brakes a little when a corner comes too fast, and lets only the handbrake start a drift. *Easy* also follows the road by itself, for small children. *Off* gives you the raw car.
+
+Settings also has music, picture quality, less camera motion, a gas pedal for phones, and arrow buttons for steering.
 
 ## For developers
 

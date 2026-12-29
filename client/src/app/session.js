@@ -93,6 +93,7 @@ async function enterRace(race) {
       sound,
       act,
       calm: !!prefs.calm,
+      help: prefs.help,
       camera: prefs.camera,
     });
     if (mine !== round) return;

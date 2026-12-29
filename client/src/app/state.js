@@ -28,6 +28,8 @@ const DEFAULTS = {
   level: 'medium',
   quality: 'auto',
   volume: '0.8',
+  help: 'normal',
+  music: '0.6',
   autoGas: '1',
   arrows: '',
   calm: matchMedia('(prefers-reduced-motion: reduce)').matches ? '1' : '',

@@ -1,5 +1,6 @@
 // Keyboard, gamepad and touch, all turned into one set of pedals and a wheel. Steering left is positive.
 import { clamp } from '../../../shared/maths.js';
+import { KeyWheel } from './key-wheel.js';
 
 const KEYS = {
   ArrowUp: 'gas',
@@ -24,7 +25,7 @@ export class Controls {
     this.act = act;
     this.down = new Set();
     this.touch = null; // { steer, gas, brake, hand } while a finger is on the screen controls
-    this.wheel = 0;
+    this.wheel = new KeyWheel();
     this.pressed = [];
     this.behind = false;
     this.off = false; // while a window is open
@@ -61,10 +62,9 @@ export class Controls {
       t = this.touch;
     if (this.off) return { steer: 0, throttle: 0, brake: 0.3, hand: 0 };
     const want = (d.has('left') ? 1 : 0) - (d.has('right') ? 1 : 0);
-    const rate = want === 0 || want * this.wheel < 0 ? 6.5 : 4.2 - clamp(speed / 45, 0, 1) * 1.7;
-    this.wheel += clamp(want - this.wheel, -rate * dt, rate * dt);
+    const keys = this.wheel.turn(want, speed, dt);
     this.behind = d.has('behind') || !!pad?.behind || !!t?.behind;
-    const strongest = [this.wheel, pad?.steer ?? 0, t?.steer ?? 0].sort((a, b) => Math.abs(b) - Math.abs(a))[0];
+    const strongest = [keys, pad?.steer ?? 0, t?.steer ?? 0].sort((a, b) => Math.abs(b) - Math.abs(a))[0];
     return {
       steer: clamp(strongest, -1, 1),
       throttle: Math.max(d.has('gas') ? 1 : 0, pad?.gas ?? 0, t?.gas ?? 0),

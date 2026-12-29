@@ -4,17 +4,19 @@ import { CARS } from '../../../shared/cars.js';
 import { Bot } from '../../../shared/bots.js';
 import { clamp, ease, lerp, turn } from '../../../shared/maths.js';
 import { CarBody, REST, STEP } from '../../../shared/physics/car.js';
+import { DriverHelp } from '../../../shared/physics/driver-help.js';
 import { touch } from '../../../shared/physics/contact.js';
 
 const GHOST = 2.4; // seconds others can drive through you after you were put back on the road
 
 export class OwnCar {
-  /** entry: from race.cars. */
-  constructor(entry, track) {
+  /** entry: from race.cars. help: 'easy', 'normal' or 'off'. */
+  constructor(entry, track, help) {
     this.id = entry.id;
     this.track = track;
     this.spec = CARS[entry.car];
     this.body = new CarBody(this.spec, track);
+    this.help = new DriverHelp(this.body, help);
     this.input = { ...REST };
     this.rest = 0;
     this.ghost = 0;
@@ -40,6 +42,7 @@ export class OwnCar {
   }
   /** Somebody else drives from now on. */
   relax() {
+    this.body.calm = false;
     this.pilot ??= new Bot(this.body, 'medium', 3);
   }
   /** Back in the middle of the road, rolling. */
@@ -64,7 +67,7 @@ export class OwnCar {
     b.tow = ease(b.tow, held ? 0 : this._tow(others), 3, dt);
     while (this.rest >= STEP) {
       this._keep();
-      b.step(input, held);
+      b.step(this.pilot || held ? input : this.help.read(input), held);
       if (b.hit > this.bump)
         this._bumped(
           b.hit,

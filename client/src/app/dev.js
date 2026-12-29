@@ -10,6 +10,7 @@ const game = { T, S, net, prefs, sound };
 game.drive = (level = 'medium') => {
   const { play } = T,
     bot = new Bot(play.own.body, level, 7);
+  play.own.help.set('off'); // the bot knows how to drive
   play.controls.read = (dt) => {
     bot.drive([], dt);
     return { ...bot.input };
