@@ -1,34 +1,40 @@
-// Help for the driver: follows the bend a little, keeps off the barriers, and brakes when a corner comes too fast.
+// Help for the driver: follows the bend a little and keeps off the barriers. Braking for corners is a setting of its own.
 // The controls then say how quickly to move across the road, not how far to turn the wheels.
 import { speeds } from '../bots.js';
 import { clamp, lerp, smooth, turn, wrap } from '../maths.js';
 
 const G = 9.81;
-// power: share of the help in the steering. follow: how much of a bend it takes by itself. care: 0 never brakes for you.
+// power: share of the help in the steering. follow: how much of a bend it takes by itself.
+// care: how close to the limit it takes corners when it brakes for you. always: it does that whatever the setting says.
 export const HELP = {
-  easy: { power: 1, follow: 0.85, care: 0.8, guard: 1 }, // small children can finish a lap
+  easy: { power: 1, follow: 0.85, care: 0.8, always: true, guard: 1 }, // small children can finish a lap
   normal: { power: 1, follow: 0.4, care: 1, guard: 0.2 }, // forgives, but somebody has to steer
-  off: { power: 0, follow: 0, care: 0, guard: 0 },
+  off: { power: 0, follow: 0, care: 1, guard: 0 },
 };
 const ACROSS = 7.5, // metres a second across the road with full steering
   SOON = 0.42; // seconds until the car points where you want
 
 export class DriverHelp {
-  constructor(car, level = 'normal') {
+  /** brakes: whether it also brakes for corners. */
+  constructor(car, level = 'normal', brakes = false) {
     this.car = car;
-    this.set(level);
+    this.braking = 0; // how much of the pedals it takes over now, 0 to 1
+    this.set(level, brakes);
   }
-  set(level) {
+  set(level, brakes = false) {
     this.how = HELP[level] ?? HELP.normal;
     this.car.calm = this.how.power > 0; // the gas alone does not start a slide
-    this.safe = this.how.care ? speeds(this.car, this.car.track, this.how.care) : null;
+    this.safe = brakes || this.how.always ? speeds(this.car, this.car.track, this.how.care) : null;
   }
   /** Returns the input for the car. */
   read(input) {
     const { car, how } = this,
       v = car.speed;
-    if (!how.power || v < 3) return input;
-    const steer = lerp(input.steer, this._steer(input.steer, v), how.power * this._sure(input));
+    this.braking = 0;
+    if (v < 3) return input;
+    const steer = how.power
+      ? lerp(input.steer, this._steer(input.steer, v), how.power * this._sure(input))
+      : input.steer;
     return { ...input, steer, ...this._brake(input, v) };
   }
   /** Which way the car goes against the road. Left is positive. */
@@ -61,14 +67,16 @@ export class DriverHelp {
     return clamp((Math.atan(need * spec.base) * 1.12 + push * 0.075 + car.drift * 0.12) / reach, -1, 1);
   }
   _brake(input, v) {
-    if (!this.how.care || input.hand) return null;
+    if (!this.safe || input.hand) return null;
     const { car, safe } = this,
       n = car.track.count,
       at = wrap(Math.round((car.s + v * 0.15) / car.track.step), n),
       over = v - Math.min(safe[at], safe[car.i]);
     if (over < -1) return null;
+    const less = smooth(-1, 1, over);
+    this.braking = less * input.throttle;
     return {
-      throttle: input.throttle * (1 - smooth(-1, 1, over)),
+      throttle: input.throttle * (1 - less),
       brake: Math.max(input.brake, clamp((over - 0.5) * 0.3, 0, 1)),
     };
   }

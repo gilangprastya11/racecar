@@ -12,10 +12,10 @@ import { buildTrack } from '../shared/track.js';
 const LATE = 0.2, // seconds between seeing and pressing
   THINK = 0.07; // how often the fingers can change
 
-export function person(spec, arena, { help = 'normal', seed = 1, nerve = 0.92, onHit = null } = {}) {
+export function person(spec, arena, { help = 'normal', brakes = false, seed = 1, nerve = 0.92, onHit = null } = {}) {
   const track = buildTrack(arena),
     car = new CarBody(spec, track),
-    helper = new DriverHelp(car, help),
+    helper = new DriverHelp(car, help, brakes),
     wheel = new KeyWheel(),
     rnd = random(seed),
     safe = speeds(car, track, 0.95),

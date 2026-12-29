@@ -10,13 +10,13 @@ import { touch } from '../../../shared/physics/contact.js';
 const GHOST = 2.4; // seconds others can drive through you after you were put back on the road
 
 export class OwnCar {
-  /** entry: from race.cars. help: 'easy', 'normal' or 'off'. */
-  constructor(entry, track, help) {
+  /** entry: from race.cars. help: 'easy', 'normal' or 'off'. brakes: whether the car brakes for corners by itself. */
+  constructor(entry, track, help, brakes) {
     this.id = entry.id;
     this.track = track;
     this.spec = CARS[entry.car];
     this.body = new CarBody(this.spec, track);
-    this.help = new DriverHelp(this.body, help);
+    this.help = new DriverHelp(this.body, help, brakes);
     this.input = { ...REST };
     this.rest = 0;
     this.ghost = 0;

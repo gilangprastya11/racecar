@@ -15,10 +15,31 @@ for (const arena of Object.values(ARENAS))
       assert.ok(m.hits <= 5, `${spec.id}: ${m.hits.toFixed(1)} hits`);
       assert.ok(m.drift < 2, `${spec.id}: slides for ${m.drift.toFixed(1)} s without the handbrake`);
       assert.equal(m.spins, 0, `${spec.id} spins`);
+      const helped = people(spec, arena, { brakes: true }, 1);
+      assert.ok(helped.hits <= 5 && !helped.spins, `${spec.id}, brakes by itself: ${helped.hits.toFixed(1)} hits`);
       const easy = people(spec, arena, { help: 'easy' }, 2);
       assert.ok(easy.hits < 1, `${spec.id}, easy: ${easy.hits.toFixed(1)} hits`);
     }
   });
+
+test('the car keeps its speed while you press the gas, unless it may brake for you', () => {
+  const run = (level, brakes) => {
+    const car = new CarBody(CARS.strada, buildTrack(ARENAS.cliffs)),
+      help = new DriverHelp(car, level, brakes);
+    let less = 0;
+    for (let t = 0; t < 20; t += STEP) {
+      const input = help.read({ steer: 0, throttle: 1, brake: 0, hand: 0 });
+      if (input.throttle < 1 || input.brake > 0) less += STEP;
+      assert.equal(help.braking > 0, input.throttle < 1, 'the light tells the truth');
+      car.step(input);
+    }
+    return less;
+  };
+  assert.equal(run('normal', false), 0);
+  assert.equal(run('off', false), 0);
+  assert.ok(run('normal', true) > 1);
+  assert.ok(run('easy', false) > 1, 'easy always brakes, for small children');
+});
 
 test('a short press moves the car a little, and the handbrake still starts a drift', () => {
   for (const spec of Object.values(CARS)) {

@@ -29,6 +29,8 @@ const DEFAULTS = {
   quality: 'auto',
   volume: '0.8',
   help: 'normal',
+  brakes: matchMedia('(pointer: coarse)').matches ? '1' : '', // a phone gives gas by itself, so it brakes by itself too
+  line: 'full',
   music: '0.6',
   track: '',
   autoGas: '1',

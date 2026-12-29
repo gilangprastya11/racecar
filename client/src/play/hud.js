@@ -24,6 +24,7 @@ export class Hud {
     this.speed = h('b.speed', null, '0');
     this.gear = h('span.gear', null, o.electric ? 'E' : '1');
     this.revs = h('i');
+    this.helper = h('span.assist', { 'aria-hidden': 'true' }, 'Auto brake');
     this.big = h('div.big', { role: 'status' });
     this.note = h('div.note', { role: 'status' });
     this.tags = new Map();
@@ -35,7 +36,7 @@ export class Hud {
       h('div.top-left', null, this.place, h('div.times', null, this.lap, this.clock, this.best)),
       this.board,
       h('div.map-box', null, this.map),
-      h('div.dial', null, h('div.revs', null, this.revs), this.gear, this.speed, h('small', null, 'km/h')),
+      h('div.dial', null, h('div.revs', null, this.revs), this.gear, this.speed, h('small', null, 'km/h'), this.helper),
       this.big,
       this.note,
       h('button.menu-key', { type: 'button', 'aria-label': 'Menu', html: icons.menu, onclick: () => o.act('menu') }),
@@ -142,6 +143,11 @@ export class Hud {
     this._put(this.lap.lastChild, `${Math.max(1, Math.min(lap, laps))}/${laps}`);
     this._put(this.clock.lastChild, time(Math.max(0, t)));
     this._put(this.best.lastChild, best ? time(best) : '–');
+  }
+  /** Shows that the car brakes for you, so that nobody wonders where the speed goes. */
+  assist(on) {
+    if (on) this.assisted = performance.now();
+    this.helper.classList.toggle('on', performance.now() - (this.assisted ?? -1e4) < 350); // does not flicker
   }
   /** A large word in the middle, such as the countdown. */
   shout(text, cls = '') {

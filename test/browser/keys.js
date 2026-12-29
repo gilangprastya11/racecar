@@ -1,4 +1,4 @@
-// Real keys in the real page: hold the gas, tap left and right like a person who looks at the road, and stay off the barriers.
+// Real keys in the real page: hold the gas, brake when the line is red, tap left and right like a person who looks at the road, and stay off the barriers.
 import assert from 'node:assert/strict';
 import { click, kit, pause, racing } from './kit.js';
 
@@ -31,20 +31,27 @@ await Promise.all(
       };
     });
     await page.keyboard.down('ArrowUp');
-    let side = 0;
+    let side = 0,
+      red = false;
     for (const end = Date.now() + 25000; Date.now() < end; await pause(70)) {
-      const off = await page.evaluate(() => {
+      const [off, now] = await page.evaluate(() => {
         const { own, track } = window.__game.T.play,
           b = own.body,
           ahead = 7 + b.speed * 0.62,
           p = track.place(b.s + ahead, 0);
-        return (
+        return [
           Math.atan2(
             Math.sin(Math.atan2(p.x - b.x, p.z - b.z) - b.yaw),
             Math.cos(Math.atan2(p.x - b.x, p.z - b.z) - b.yaw),
-          ) * ahead
-        );
+          ) * ahead,
+          window.__game.T.play.line.red,
+        ];
       });
+      if (now !== red) {
+        red = now;
+        await page.keyboard[red ? 'up' : 'down']('ArrowUp');
+        await page.keyboard[red ? 'down' : 'up']('ArrowDown');
+      }
       const want = Math.abs(off) > (side ? 0.7 : 1.7) ? Math.sign(off) : 0;
       if (want === side) continue;
       if (side) await page.keyboard.up(side > 0 ? 'ArrowLeft' : 'ArrowRight');

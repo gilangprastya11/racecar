@@ -13,7 +13,7 @@ Your own car moves on your device at once. Twenty times a second its state goes 
 | `client/src/world/` | Ground, road, plants, weather, buildings, garage; one file per arena in `places/` |
 | `client/src/world/toy/` | What the toy-sized arenas are made of: plastic track, rooms, the cat, toys, garden flowers, models of furniture |
 | `client/src/cars/` | Loads the car models, paint and lamps |
-| `client/src/effects/` | Smoke, spray, sparks, tyre marks |
+| `client/src/effects/` | Smoke, spray, sparks, tyre marks, the driving line |
 | `client/src/sound/` | Plays the recordings; `clips.json` says where each one is |
 | `tools/` | Makes the models, pictures and sounds; takes pictures; measures laps |
 | `test/` | `*.test.js` run in Node, `browser/` runs in Chrome |

@@ -4,6 +4,7 @@ import { CARS } from '../../../shared/cars.js';
 import { COUNTDOWN } from '../../../shared/race.js';
 import { loadCar } from '../cars/model.js';
 import { Puffs } from '../effects/puffs.js';
+import { DrivingLine } from '../effects/driving-line.js';
 import { SkidMarks } from '../effects/skid-marks.js';
 import { SURFACES } from '../effects/surfaces.js';
 import { CarView } from './car-view.js';
@@ -65,9 +66,10 @@ export class Play {
         });
       view.key = c.id;
       this.views.set(c.id, view);
-      if (own) this.own = new OwnCar(c, this.track, o.help);
+      if (own) this.own = new OwnCar(c, this.track, o.help, o.brakes);
       else this.rivals.set(c.id, new Rival(c, this.track));
     }
+    if (this.own) this.line = new DrivingLine(world, this.own.body, o.lineShown ?? 'full');
     const mine = this.entries.get(you);
     this.lap = mine?.lap ?? 0;
     this.since = mine?.since ?? 0;
@@ -228,6 +230,8 @@ export class Play {
       hud.drawMap(dots.sort((a, b) => (a.id === this.you) - (b.id === this.you)));
     }
     if (own && !this.finished) this._warn();
+    this.line?.update(!this.finished);
+    hud.assist(!!own && !this.finished && !held && own.help.braking > 0.4);
     this._tags(poses, p);
     stage.speed = Math.max(0, (p.speed - 28) / 62) * (this.calm ? 0.25 : 1);
 
@@ -244,7 +248,9 @@ export class Play {
     const view = this.own && this.views.get(this.own.id);
     this.stage.render(
       dt,
-      view ? { at: view.group.position.clone().setY(view.group.position.y + 0.8), hide: [view.group] } : null,
+      view
+        ? { at: view.group.position.clone().setY(view.group.position.y + 0.8), hide: [view.group, this.line.mesh] }
+        : null,
     );
   }
   _watching(id) {
@@ -344,6 +350,7 @@ export class Play {
     this.puffs.dispose();
     this.sparks.dispose();
     this.marks.dispose();
+    this.line?.dispose();
     this.hud.dispose();
     if (this.world.mirror) this.world.mirror.hide = this.world.mirror.hide.filter(inScene);
   }

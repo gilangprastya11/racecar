@@ -120,6 +120,22 @@
   text-align: right;
   color: var(--paper);
 }
+.dial .assist {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  margin-bottom: 6px;
+  padding: 4px 9px;
+  border-radius: 4px;
+  font: 700 14px/1.2 var(--wide);
+  color: #fff;
+  background: #c4281a;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.dial .assist.on {
+  opacity: 1;
+}
 .revs {
   grid-column: 1 / -1;
   height: 7px;

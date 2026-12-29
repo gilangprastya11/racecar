@@ -53,7 +53,7 @@ function rows() {
           },
         ),
     choice(
-      'Driving help',
+      'Steering help',
       [
         ['easy', 'Easy'],
         ['normal', 'Normal'],
@@ -62,7 +62,32 @@ function rows() {
       prefs.help,
       (v) => {
         prefs.help = v;
-        T.play?.own?.help.set(v);
+        T.play?.own?.help.set(v, !!prefs.brakes);
+      },
+    ),
+    choice(
+      'Brake for corners',
+      [
+        ['1', 'Automatic'],
+        ['', 'Myself'],
+      ],
+      prefs.brakes,
+      (v) => {
+        prefs.brakes = v;
+        T.play?.own?.help.set(prefs.help, !!v);
+      },
+    ),
+    choice(
+      'Driving line',
+      [
+        ['full', 'On'],
+        ['brake', 'Braking only'],
+        ['off', 'Off'],
+      ],
+      prefs.line,
+      (v) => {
+        prefs.line = v;
+        T.play?.line?.set(v);
       },
     ),
     choice('Less camera motion', onOff, prefs.calm, (v) => {
