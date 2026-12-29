@@ -3,7 +3,10 @@
 import { clamp, hills, lerp, wrap } from './maths.js';
 
 const STEP = 2; // metres between samples
+const LIP = 2.6; // metres: how wide the raised edge of a plastic track is
 const cache = new Map();
+/** Size of a pad that pushes the car, in metres. */
+export const BOOST = { long: 9, wide: 4.4, push: 15 };
 
 /** Straights and arcs through the corners, as points about half a metre apart. */
 function outline(path) {
@@ -156,14 +159,22 @@ export class Track {
       return d / (2 * this.step);
     });
     this.curve = Float64Array.from(soften(bend, 2, 2));
-    const lean = arena.id === 'neon' ? 0 : 2.6; // corners lean inwards, city streets are flat
+    const [lean, most] = arena.lean ?? [2.6, 0.075]; // corners lean inwards, city streets are flat
     this.bank = Float64Array.from(
       soften(
-        Array.from(this.curve, (k) => clamp(k * lean, -0.075, 0.075)),
+        Array.from(this.curve, (k) => clamp(k * lean, -most, most)),
         8,
         2,
       ),
     );
+    if (arena.lip) this._lift();
+  }
+
+  /** A plastic track that leans is lifted, so that its lower edge does not go through the floor. */
+  _lift() {
+    const n = this.count;
+    for (let i = 0; i < n; i++) this.y[i] += Math.abs(this.bank[i]) * this.edge;
+    for (let i = 0; i < n; i++) this.grade[i] = (this.y[(i + 1) % n] - this.y[wrap(i - 1, n)]) / (2 * this.step);
   }
 
   /** The middle of the road at a distance s from the line. */
@@ -191,13 +202,13 @@ export class Track {
     return { ...p, x: p.x + Math.cos(p.yaw) * lat, y: this.height(s, lat) + up, z: p.z - Math.sin(p.yaw) * lat };
   }
 
-  /** Where on the road a spot is. hint: the i of last time, which makes it quick and keeps it on the same road. */
-  locate(x, z, hint = -1) {
+  /** Where on the road a spot is. hint: the i of last time, which makes it quick and keeps it on the same road. y: its height, for a road that crosses itself on a bridge. */
+  locate(x, z, hint = -1, y = null) {
     const n = this.count;
     let best = 0,
       near = Infinity;
     const look = (i) => {
-      const d = (this.x[i] - x) ** 2 + (this.z[i] - z) ** 2;
+      const d = (this.x[i] - x) ** 2 + (this.z[i] - z) ** 2 + (y === null ? 0 : (this.y[i] - y) ** 2 * 9);
       if (d < near) {
         near = d;
         best = i;
@@ -236,6 +247,9 @@ export class Track {
     let y = p.y - lat * Math.tan(p.bank);
     y -= Math.min(l, this.half) * 0.006; // the road is a little higher in the middle, so water runs off
     if (l > this.half) y -= Math.min(0.12, (l - this.half) * 0.05);
+    // the edges of a plastic track curve upwards and lead the car back
+    const { lip } = this.arena;
+    if (lip) y += lip * (Math.max(0, l - this.half + LIP) / LIP) ** 2;
     const b = this.arena.bumps * (l > this.half ? 4 : 1);
     return y + hills(s * 0.11, lat * 0.16, 7, 2) * b * 2;
   }
@@ -249,7 +263,17 @@ export class Track {
   kerb(s, side) {
     const k = this.at(s).curve,
       need = Math.abs(k) > 0.006;
-    return need && this.arena.id !== 'neon' ? (Math.sign(k) === side || Math.abs(k) > 0.011 ? 0.9 : 0) : 0;
+    return need && this.arena.kerbs !== false ? (Math.sign(k) === side || Math.abs(k) > 0.011 ? 0.9 : 0) : 0;
+  }
+  /** Whether this piece of the road stands on legs. */
+  deck(s) {
+    return !!this.arena.decks?.some(([a, b]) => s >= a && s <= b);
+  }
+  /** Whether a tyre here is on a striped pad that pushes the car. */
+  boost(s, lat) {
+    return !!this.arena.boosts?.some(
+      ([at, mid]) => Math.abs(s - at) < BOOST.long / 2 && Math.abs(lat - mid) < BOOST.wide / 2,
+    );
   }
   /** Where car number n (0 is first) waits for the start. */
   gridSlot(n) {

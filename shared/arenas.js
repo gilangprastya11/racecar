@@ -1,7 +1,9 @@
-// The five arenas: where the road goes and how it feels under the tyres.
+// The arenas: where the road goes and how it feels under the tyres.
 // path: corners of the road as [x, z, corner radius, height]. Straights join them, arcs round them off.
 // width: of the road. verge: how far you can leave the road before you touch the barrier.
 // grip: of the road, kerb and verge against a dry road. bumps: height of the unevenness in metres.
+import { TOY_ARENAS } from './toy-arenas.js';
+
 export const ARENAS = {
   neon: {
     id: 'neon',
@@ -14,6 +16,8 @@ export const ARENAS = {
     grip: { road: 0.8, verge: 0.72 },
     drag: 0.4,
     bumps: 0.006,
+    lean: [0, 0],
+    kerbs: false,
     path: [
       [0, -260, 34, 0],
       [0, 380, 38, 0],
@@ -139,5 +143,6 @@ export const ARENAS = {
       [230, -300, 65, 5],
     ],
   },
+  ...TOY_ARENAS,
 };
 export const ARENA_IDS = Object.keys(ARENAS);

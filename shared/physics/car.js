@@ -2,6 +2,7 @@
 // x, y, z: where its centre of mass is above the ground. yaw: which way it points. spin: how fast it turns (left is positive).
 import { clamp, ease, smooth, turn } from '../maths.js';
 import { Engine } from './engine.js';
+import { BOOST } from '../track.js';
 import { TYRE, roll } from './tyres.js';
 import { walls } from './walls.js';
 
@@ -51,11 +52,11 @@ export class CarBody {
   }
 
   /** Puts the car somewhere on the road. */
-  put({ x, z, yaw, s, lat }, speed = 0) {
+  put({ x, y = null, z, yaw, s, lat }, speed = 0) {
     this.x = x;
     this.z = z;
     this.yaw = yaw;
-    const at = s === undefined ? this.track.locate(x, z) : { s, lat, i: Math.floor(s / this.track.step) };
+    const at = s === undefined ? this.track.locate(x, z, -1, y) : { s, lat, i: Math.floor(s / this.track.step) };
     this.s = at.s;
     this.lat = at.lat;
     this.i = at.i % this.track.count;
@@ -75,6 +76,7 @@ export class CarBody {
     this.wild = 0;
     this.hit = 0;
     this.air = 0;
+    this.boost = false;
     this.braking = 0;
     this.tow = 0;
     this.pushX = 0;
@@ -210,6 +212,9 @@ export class CarBody {
     const down = AIR * spec.wing * u * u;
     const ground = wheels.reduce((sum, w) => sum + (w.ground === 'verge' ? 0.25 : 0), 0);
     fu -= Math.sign(u) * Math.min(Math.abs(u) * 200, ground * mass * track.arena.drag); // sand, grass and snow slow you down
+
+    this.boost = u > 1 && !held && !this.air && track.boost(this.s, this.lat);
+    if (this.boost) fu += mass * BOOST.push;
 
     this.vx += ((fu * sin + fv * cos) / mass) * dt;
     this.vz += ((fu * cos - fv * sin) / mass) * dt;

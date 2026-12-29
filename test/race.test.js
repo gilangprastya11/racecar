@@ -147,3 +147,37 @@ test('the countdown waits until every device has loaded, but not for ever', () =
   for (let i = 0; i < 16 * 60; i++) slow.step(1 / 60);
   assert.ok(slow.t > -COUNTDOWN, 'one slow phone cannot stop the race');
 });
+
+test('a false height at a bridge does not skip a piece of the road', () => {
+  const race = new Race({ arena: 'circuit', laps: 2, level: 'easy', entries: field(1).slice(0, 1) }),
+    { track } = race,
+    drive = honest(race, 'c0', 30);
+  // the two places where the road crosses itself, the lower one comes first
+  let low = 0,
+    high = 0,
+    near = Infinity;
+  for (let i = 0; i < track.count; i++)
+    for (let j = i + 60; j < track.count - 60; j++) {
+      const d = Math.hypot(track.x[i] - track.x[j], track.z[i] - track.z[j]);
+      if (d < near) [near, low, high] = [d, i * track.step, j * track.step];
+    }
+  assert.ok(near < 2 && high - low > 200, 'there is a bridge');
+  const c = race.cars.get('c0');
+  while (c.far < low) {
+    race.step(TICK);
+    drive();
+  }
+  const before = c.far,
+    p = track.place(high, 0),
+    lie = [...c.state];
+  [lie[0], lie[1], lie[2]] = [p.x, p.y + 0.4, p.z];
+  race.step(TICK);
+  assert.equal(race.report('c0', lie), false, 'not believed');
+  assert.ok(c.far - before < 20, `went ${(c.far - before).toFixed(0)} m at once`);
+  // and an honest car goes on
+  for (let k = 0; k < 60; k++) {
+    race.step(TICK);
+    assert.notEqual(drive(), false);
+  }
+  assert.ok(c.far > before + 25);
+});

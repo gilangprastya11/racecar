@@ -47,16 +47,17 @@ export class DriverHelp {
       off = this._off(),
       most = Math.min(0.5, ACROSS / v);
     let angle = want * most;
-    // close to the edge you can not push further out
+    // close to the edge you can not push further out, and earlier where the barrier follows at once
     const soon = car.lat + v * Math.sin(off) * 0.5,
-      over = clamp((Math.abs(soon) - (track.half - 1.6)) / 2.4, 0, 1) * how.guard;
+      over = clamp((Math.abs(soon) - Math.min(track.half - 1.6, track.edge - 3)) / 2.4, 0, 1) * how.guard;
     if (over > 0) angle = lerp(angle, -Math.sign(soon) * most * 0.55, over);
     const a = track.at(car.s + v * 0.12),
       b = track.at(car.s + v * 0.12 + 6),
       bend = (turn(a.yaw, b.yaw) / 6) * how.follow;
     const need = clamp(bend + (angle - off) / (v * SOON), (-grip * 0.97) / (v * v), (grip * 0.97) / (v * v));
     const reach = Math.min(0.58, (spec.base * grip * 1.05) / Math.max(v, 5) ** 2 + 0.138);
-    const push = (need * v * v) / grip;
+    // a corner that leans inwards does part of the work, and the tyres only the rest
+    const push = (need * v * v - G * Math.sin(a.bank)) / grip;
     return clamp((Math.atan(need * spec.base) * 1.12 + push * 0.075 + car.drift * 0.12) / reach, -1, 1);
   }
   _brake(input, v) {

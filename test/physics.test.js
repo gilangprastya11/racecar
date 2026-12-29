@@ -54,7 +54,7 @@ test('barriers hold at full speed, whatever the frame rate', () => {
         car.put({ ...spot, s: 90, lat: 0, yaw: spot.yaw + angle }, 100);
         for (let k = 0; k < 6 / STEP; k++) {
           car.step({ steer: angle > 0 ? 1 : -1, throttle: 1, brake: 0, hand: 0 });
-          const real = track.locate(car.x, car.z);
+          const real = track.locate(car.x, car.z, -1, car.y);
           assert.ok(Math.abs(real.lat) <= track.edge + 0.1, `${arena.id}: outside at ${real.lat}`);
           assert.ok(Number.isFinite(car.x + car.y + car.z + car.yaw + car.spin + car.pitch));
         }

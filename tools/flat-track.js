@@ -10,5 +10,6 @@ export const flatTrack = (grip = 1) => ({
   locate: (x, z) => ({ s: z, lat: x, i: 0 }),
   height: () => 0,
   ground: () => 'road',
+  boost: () => false,
   gridSlot: () => ({ x: 0, z: 0, yaw: 0, s: 0, lat: 0 }),
 });

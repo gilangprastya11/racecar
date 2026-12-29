@@ -64,11 +64,13 @@ export class Race {
     const c = this.cars.get(id);
     if (!c || c.pilot || c.left || !sane(state) || this.t < 0) return false;
     const at = unpack(state),
-      where = this.track.locate(at.x, at.z);
+      where = this.track.locate(at.x, at.z, -1, at.y);
     if (Math.abs(where.lat) > this.track.edge + 2.5) return false;
     const old = unpack(c.state),
-      way = Math.hypot(at.x - old.x, at.z - old.z);
-    if (way > (this.t - c.at) * FASTEST + 16) return false;
+      way = Math.hypot(at.x - old.x, at.z - old.z),
+      most = (this.t - c.at) * FASTEST + 16;
+    // along the road too: where it crosses itself, another height would be somewhere else on the lap
+    if (way > most || Math.abs(this._along(c, where.s)) > most) return false;
     this._moved(c, where);
     c.state = state;
     c.at = this.t;
@@ -164,13 +166,17 @@ export class Race {
   }
   _takeOver(c) {
     const o = unpack(c.state);
-    c.body.put({ x: o.x, z: o.z, yaw: o.yaw }, Math.max(0, c.speed));
+    c.body.put({ x: o.x, y: o.y, z: o.z, yaw: o.yaw }, Math.max(0, c.speed));
     c.pilot = new Bot(c.body, 'medium', 5);
+  }
+  /** Metres along the road from where the car was to s, the shorter way round. */
+  _along(c, s) {
+    const { length } = this.track;
+    return wrap(s - c.s + length / 2, length) - length / 2;
   }
   _moved(c, { s, lat }) {
     const { length } = this.track;
-    const d = wrap(s - c.s + length / 2, length) - length / 2;
-    c.far += d;
+    c.far += this._along(c, s);
     c.s = s;
     c.lat = lat;
     if (c.done || c.far < c.lap * length) return;
