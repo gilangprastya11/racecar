@@ -9,7 +9,7 @@ Your own car moves on your device at once. Twenty times a second its state goes 
 | `client/src/app/` | Start, connection (`net.js`), messages (`session.js`), the canvas (`theatre.js`), what is remembered (`state.js`) |
 | `client/src/screens/` | Home, room, result, settings |
 | `client/src/play/` | A race: your car, other cars, cameras, keys, touch, display |
-| `client/src/render/` | Light, fog, reflections, glow, drops on the lens, quality levels |
+| `client/src/render/` | Light, fog, light in the air (`volume.js`, `beams.js`), reflections, glow, drops on the lens, quality levels |
 | `client/src/world/` | Ground, road, plants, weather, buildings, garage; one file per arena in `places/` |
 | `client/src/cars/` | Loads the car models, paint and lamps |
 | `client/src/effects/` | Smoke, spray, sparks, tyre marks |
@@ -26,6 +26,8 @@ Your own car moves on your device at once. Twenty times a second its state goes 
 | How an arena looks | `client/src/world/places/<arena>.js`, then `node tools/world-photo.js <arena> 40,700` |
 | The body of a car | `tools/cars/designs/<car>.js`, then the generator in `tools/cars/` |
 | A sound | `tools/sound/clips.js` or `engines.js`, then `node tools/sounds-get.js` once and `node tools/sounds.js` |
+| Music on the home page | `tools/music-sources.js`, then `node tools/music.js`, and the list in `client/src/sound/music.js` |
+| The city | `client/src/world/city/`: `towers.js` (walls, rooms), `facades.js` (balconies, awnings), `street-things.js` (lanterns, machines) |
 | Picture quality levels | `client/src/render/quality.js` |
 
 ## Conventions

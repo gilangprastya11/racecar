@@ -20,6 +20,10 @@ export const GROUND = {
   snow: 'snow_02',
   concrete: 'concrete_layers_02',
   paving: 'concrete_pavement',
+  brick: 'factory_brick',
+  tiles: 'rectangular_facade_tiles_02',
+  panels: 'concrete_tile_facade',
+  shutter: 'painted_metal_shutter',
 };
 /** Photographed from all sides by plants.js. */
 export const PLANTS = {

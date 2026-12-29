@@ -62,6 +62,7 @@ window.pace = (n = 90) => {
   const t = performance.now();
   for (let i = 0; i < n; i++) {
     stage.render(1 / 60, own);
+    stage.renderer.setRenderTarget(null); // the last picture may have been drawn elsewhere
     gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
   }
   return +((performance.now() - t) / n).toFixed(2);

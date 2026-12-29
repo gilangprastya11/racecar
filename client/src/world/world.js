@@ -4,6 +4,7 @@ import { ARENAS } from '../../../shared/arenas.js';
 import { random } from '../../../shared/maths.js';
 import { buildTrack } from '../../../shared/track.js';
 import { setAir } from '../render/fog.js';
+import { Beams } from '../render/beams.js';
 import { Mirror } from '../render/mirror.js';
 import { Sky } from '../render/sky.js';
 import { groundReady } from './ground-textures.js';
@@ -35,6 +36,8 @@ export class World {
     this._updates = [];
     this._frees = [];
     this.focus = new THREE.Vector3();
+    this.beams = new Beams(quality.id !== 'low');
+    this.ground = 0; // height of the road where the camera is
   }
   add(o) {
     o.updateMatrixWorld(true);
@@ -64,7 +67,9 @@ export class World {
     this.land = new Land(this.track, (p) => shape(p, this));
     say(0.3);
     await breathe();
-    if (look.mirror) this.mirror = new Mirror(this.quality.mirror);
+    // on a phone only the flat city can pay for real reflections
+    if (look.mirror && (this.quality.id !== 'low' || look.mirror === 'flat'))
+      this.mirror = new Mirror(this.quality.mirror);
     const road = this.add(
       makeRoad(this.track, this.land, look.road, {
         mirror: this.mirror,
@@ -112,6 +117,8 @@ export class World {
   /** at: what the shadows are drawn around. */
   update(dt, camera, at) {
     this.time.value += dt;
+    this._road(dt, camera, at);
+    this.beams.update(camera);
     // a little ahead of the car, in whole shadow pixels so that edges do not swim
     const way = camera.getWorldDirection(new THREE.Vector3());
     way.y = 0;
@@ -128,6 +135,21 @@ export class World {
     this.sun.updateMatrixWorld();
     this.sun.target.updateMatrixWorld();
     for (const f of this._updates) f(dt, camera);
+  }
+  /** The piece of road in front of the camera: what mist and reflections go by. */
+  _road(dt, camera, at) {
+    const t = this.track,
+      { s } = t.locate(at.x, at.z),
+      back = t.at(s - 4),
+      front = t.at(s + 26);
+    this.ground = front.y;
+    if (!this.mirror || this.look.mirror === 'flat') return;
+    const along = new THREE.Vector3(front.x - back.x, front.y - back.y, front.z - back.z),
+      left = t.place(s + 8, 4),
+      right = t.place(s + 8, -4),
+      across = new THREE.Vector3(left.x - right.x, left.y - right.y, left.z - right.z);
+    const up = along.cross(across).normalize();
+    this.mirror.lie(new THREE.Vector3(back.x, back.y, back.z), up);
   }
   dispose() {
     for (const f of this._frees) f();

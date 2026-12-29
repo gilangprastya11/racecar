@@ -1,14 +1,18 @@
 // Neon Mile: a city at night in heavy rain.
 import { blocks, cornerBoards } from '../barriers.js';
-import { lightArches, makeCity, streetLamps } from '../city.js';
+import { makeCity } from '../city/city.js';
+import { lightArches, streetLamps } from '../city/street-lights.js';
+import { streetThings } from '../city/street-things.js';
+import { makeSplashes } from '../splashes.js';
 import { makeWeather } from '../weather.js';
 
 const LAMP = [1, 0.66, 0.36];
 export const look = {
   night: true,
-  wet: 0.75,
-  mirror: true,
+  wet: 0.38,
+  mirror: 'flat',
   wind: [0.6, 0.2],
+  mist: { mist: 0.0045, color: [0.4, 0.32, 0.72], fall: 0.1, cones: 0.3 },
   sky: {
     heading: 0.6,
     night: true,
@@ -20,7 +24,7 @@ export const look = {
     haze: 0.12,
     stars: 0,
   },
-  air: { color: [0.05, 0.036, 0.082], density: 0.0032, fall: 0.012, base: 0 },
+  air: { color: [0.05, 0.036, 0.082], density: 0.0036, fall: 0.012, base: 0 },
   light: {
     color: [0.55, 0.65, 1],
     power: 0.35,
@@ -53,10 +57,12 @@ export const look = {
   grade: {
     exposure: 1.25,
     saturation: 1.16,
-    contrast: 0.34,
-    glowPower: 0.2,
+    contrast: 0.42,
+    glowPower: 0.42,
+    black: 0.018,
     shadows: [0.006, 0.0, 0.02],
     vignette: 0.45,
+    low: { exposure: 2.1, black: 0, glowPower: 0.5, contrast: 0.3 },
   },
 };
 export const shape = (p) => p.base;
@@ -72,6 +78,7 @@ export async function build(world) {
   cornerBoards(world, { back: '#05060a', front: '#ff3d8b', glow: 2.6 });
   streetLamps(world, { color: LAMP });
   makeCity(world);
+  streetThings(world);
   lightArches(world, 90, 9, 30, [
     [0.2, 2.6, 3.6],
     [3.8, 0.4, 2],
@@ -80,6 +87,7 @@ export async function build(world) {
     [3.6, 1.2, 0.2],
     [2, 0.5, 3.8],
   ]);
+  makeSplashes(world);
   makeWeather(world, 'rain', {
     many: 9000,
     box: 34,
@@ -90,6 +98,6 @@ export async function build(world) {
       [0.34, 0.38, 0.5],
       [0.6, 0.62, 0.72],
     ],
-    alpha: 0.3,
+    alpha: 0.24,
   });
 }

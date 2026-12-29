@@ -3,11 +3,13 @@ import { hills, smooth } from '../../../../shared/maths.js';
 import { blocks, cornerBoards } from '../barriers.js';
 import { makeGrass } from '../grass.js';
 import { makePlants } from '../plants.js';
+import { powerLine } from '../power-line.js';
 import { makeProps } from '../props.js';
 import { alongRoad, overLand } from '../scatter.js';
 import { makeWeather } from '../weather.js';
 
 export const look = {
+  mist: { mist: 0.005, sun: [1.3, 0.8, 0.45], color: [0.03, 0.02, 0.015], fall: 0.04 },
   wind: [1.4, 0.5],
   sky: {
     gain: 0.55,
@@ -47,7 +49,8 @@ export const look = {
   grade: {
     exposure: 0.84,
     saturation: 1.1,
-    contrast: 0.36,
+    contrast: 0.4,
+    black: 0.01,
     shafts: 0.4,
     shadows: [0.006, 0, 0.012],
     lights: [0.02, 0.006, -0.02],
@@ -70,6 +73,7 @@ export function shape(p) {
   );
 }
 export async function build(world) {
+  powerLine(world, { side: 1, out: 6, from: 60, to: 900, color: '#5a4836' });
   const k = world.quality.plants,
     low = { slope: 0.4 };
   blocks(world, { tint: [1.1, 1.0, 0.9], stripes: 'vec3(0.55, 0.3, 0.17)' });

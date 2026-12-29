@@ -10,6 +10,8 @@ import { alongEdge } from '../sweep.js';
 import { makeWeather } from '../weather.js';
 
 export const look = {
+  mist: { mist: 0.006, sun: [0.1, 0.17, 0.26], color: [0.02, 0.05, 0.06], fall: 0.16, cones: 0.22 },
+  mirror: true,
   night: true,
   wind: [1.1, 0.3],
   sky: {
@@ -51,10 +53,12 @@ export const look = {
   grade: {
     exposure: 1.55,
     saturation: 1.1,
-    contrast: 0.32,
+    contrast: 0.4,
+    black: 0.012,
     glowPower: 0.16,
     shadows: [0, 0.004, 0.016],
     vignette: 0.45,
+    low: { exposure: 1.7, black: 0 },
   },
 };
 export function shape(p) {

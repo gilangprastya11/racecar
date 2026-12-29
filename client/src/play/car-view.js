@@ -81,6 +81,13 @@ export class CarView {
     this.tail = glow([1, 0.045, 0.02], 0);
     this.ground.add(flat(3.4, 4.4, mid - size[2] / 2 - 1.1, this.tail));
     if (night && !o.own) this.ground.add(flat(5.2, 17, mid + size[2] / 2 + 8.4, glow([0.85, 0.92, 1], 0.17)));
+    if (night)
+      this.lamp = o.world.beams.cone(new THREE.Vector3(), new THREE.Vector3(0, 0, 1), {
+        color: [0.9, 1.0, 1.2].map((v) => v * (o.own ? 1.1 : 1.6)),
+        angle: 0.3,
+        reach: 26,
+        airOnly: true,
+      });
     if (night && o.own) {
       const lamp = new THREE.SpotLight('#e6efff', 34, 75, 0.62, 0.85, 1.05);
       lamp.position.set(0, 0.85, size[2] / 2 - 0.3);
@@ -145,6 +152,11 @@ export class CarView {
     model.rotation.y = p.yaw;
     ground.rotation.set(-p.pitch, p.yaw, p.roll, 'YXZ');
     ground.visible = !p.air;
+    if (this.lamp) {
+      this.lamp.way.set(Math.sin(p.yaw), -0.045, Math.cos(p.yaw)).normalize();
+      this.lamp.at.set(p.x, p.y - spec.tall + 0.62, p.z).addScaledVector(this.lamp.way, spec.size[2] * 0.48);
+      this.lamp.power = p.ghost ? 0 : 1;
+    }
     // the body leans about its centre of mass
     const b = model.body;
     b.rotation.set(-p.pitch, 0, p.roll, 'YXZ');

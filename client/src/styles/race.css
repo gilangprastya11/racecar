@@ -3,16 +3,18 @@
   inset: 0;
   overflow: hidden;
   pointer-events: none;
-  text-shadow: 0 1px 5px rgb(0 0 0 / 0.65);
+  text-shadow:
+    0 0 3px rgb(0 0 0 / 0.85),
+    0 1px 8px rgb(0 0 0 / 0.7);
   font-variant-numeric: tabular-nums;
 }
 .hud::before {
   content: '';
   position: absolute;
   inset: 0 auto auto 0;
-  width: 520px;
-  height: 330px;
-  background: radial-gradient(farthest-side at 0 0, rgb(6 7 10 / 0.72), rgb(6 7 10 / 0.4) 45%, transparent);
+  width: 560px;
+  height: 380px;
+  background: radial-gradient(farthest-side at 0 0, rgb(6 7 10 / 0.86), rgb(6 7 10 / 0.68) 50%, transparent);
 }
 .hud button {
   pointer-events: auto;

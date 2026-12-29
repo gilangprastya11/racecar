@@ -1,6 +1,7 @@
 // The canvas: owns the renderer and draws a world in the right order.
 import * as THREE from 'three';
 import './fog.js';
+import './lamplight.js';
 import { Lens } from './lens.js';
 import { Pace, pickQuality } from './quality.js';
 import { Probe } from './probe.js';
@@ -74,14 +75,18 @@ export class Stage {
         glowPower: 0.12,
         shadows: [0, 0, 0],
         lights: [0, 0, 0],
+        black: 0,
       };
-      for (const [k, v] of Object.entries({ ...plain, ...grade }))
+      // where a phone leaves out light in the air, the picture must be brighter
+      const own = this.quality.id === 'low' ? grade.low : null;
+      for (const [k, v] of Object.entries({ ...plain, ...grade, ...own }))
         if (u[k]) Array.isArray(v) ? u[k].value.set(...v) : (u[k].value = v);
       this.screen.sun = grade.shafts ? world.sky.sun : null;
       this.screen.shaft = grade.shafts ?? 0;
       if (wet) this.lens = new Lens();
       this.resize();
     }
+    this.screen.show(world);
     this.screen.setDrops(this.lens ? this.lens.target.texture : null);
   }
   /** own: the car that gets live reflections: { at: Vector3, hide: [objects] }. */

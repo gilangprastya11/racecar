@@ -158,6 +158,13 @@ export function makeSigns(world, list) {
       s.kind === 'up' ? [k / 16, 0.5, 1 / 16, 0.5] : [(k % 4) / 4, 0.375 - Math.floor(k / 4) * 0.125, 0.25, 0.125],
       i * 4,
     );
+    const at = new THREE.Vector3().setFromMatrixPosition(s.matrix),
+      c = new THREE.Color(COLORS[s.kind === 'up' ? (k * 3) % 8 : (k * 5 + 1) % 8]);
+    world.beams.glow(
+      at,
+      [c.r, c.g, c.b].map((v) => v * (s.kind === 'screen' ? 1.3 : 0.7)),
+      s.kind === 'screen' ? 3 : 1.6,
+    );
     blink[i] = (s.kind === 'screen' ? 2 : 0) + world.rand() * 0.98;
   });
   g.setAttribute('cell', new THREE.InstancedBufferAttribute(cell, 4));

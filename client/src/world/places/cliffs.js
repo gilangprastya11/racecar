@@ -10,6 +10,7 @@ import { alongRoad, overLand } from '../scatter.js';
 import { makeSea } from '../sea.js';
 
 export const look = {
+  mist: { mist: 0.0022, sun: [1, 0.95, 0.85], color: [0.02, 0.03, 0.045], fall: 0.05 },
   wind: [0.8, 0.8],
   sky: {
     heading: -2.1,

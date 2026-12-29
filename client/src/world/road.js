@@ -133,14 +133,27 @@ const COLOR = /* glsl */ `
     cover = max(cover, off);
     vec4 sn = texture2D(sideDetail, vRoad / 5.0);
     c = mix(c, vec3(0.78, 0.84, 0.95) * (0.85 + 0.2 * small), cover);
-    float ice = smoothstep(0.35, 0.05, cover) * smoothstep(0.4, 0.62, big) ;
-    rough = mix(mix(rough, 0.16, ice * 0.8), 0.72, cover); bump = mix(bump * (1.0 - ice), (sn.rg - 0.5) * 2.0, cover);
+    float ice = smoothstep(0.45, 0.1, cover) * smoothstep(0.36, 0.5, big);
+    pool = ice * (1.0 - cover); shine = pool;
+    rough = mix(mix(rough, 0.08, ice), 0.72, cover); bump = mix(bump * (1.0 - ice), (sn.rg - 0.5) * 2.0, cover);
+  #endif
+  #ifdef DAMP
+    // the rain has just stopped: dark patches, and puddles where the road is low
+    float low1 = hills(vRoad * vec2(0.2, 0.05)) * 0.8 + small * 0.2 + smoothstep(half1 * 0.35, half1, wide) * 0.07 - rubber * 0.12;
+    float damp = smoothstep(0.34, 0.5, low1) * (1.0 - off * 0.8);
+    pool = smoothstep(0.525, 0.565, low1 - paint * 0.02) * (1.0 - off);
+    #ifdef LEAVES
+      pool *= 1.0 - leaf; damp *= 1.0 - leaf;
+    #endif
+    c *= mix(1.0, 0.5, damp); c *= mix(1.0, 0.6, pool);
+    rough = mix(mix(rough, 0.34, damp), 0.03, pool); bump *= mix(mix(1.0, 0.5, damp), 0.02, pool); shine = mix(0.3 * damp, 1.0, pool);
   #endif
   #ifdef WET
     // water stands where the road is low
     float low = hills(vRoad * vec2(0.23, 0.06)) * 0.75 + small * 0.25;
     pool = smoothstep(0.5, 0.6, low + smoothstep(half1 * 0.55, half1, wide) * 0.09 - paint * 0.02);
-    c *= mix(0.62, 0.42, pool);
+    shine = mix(0.62, 1.0, pool);
+    c *= mix(0.55, 0.34, pool);
     rough = mix(rough * 0.42, 0.035, pool); bump *= mix(0.42, 0.0, pool);
     // rings where drops land
     vec2 ring = vec2(0.0);
@@ -168,9 +181,9 @@ const MIRROR = /* glsl */ `
       seen += textureLod(mirror, clamp(q, 0.002, 0.998), blurry * 3.2).rgb * w1; sumW += w1; }
     seen /= sumW;
     float facing = clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0);
-    float f = 0.03 + 0.97 * pow(1.0 - facing, 4.2);
-    float share = f * mix(0.55, 1.0, pool) * mirrorPower;
-    reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular * 0.3, seen, clamp(share, 0.0, 1.0));
+    float f = mix(0.035, 0.07, pool) + 0.95 * pow(1.0 - facing, 3.8);
+    float share = f * shine * mirrorPower * smoothstep(1.0, 0.8, length(vViewPosition) / mirrorFar);
+    reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular * (1.0 - 0.7 * shine), seen, clamp(share, 0.0, 1.0));
     reflectedLight.indirectDiffuse *= 1.0 - share * 0.5;
   }
   #endif`;
@@ -207,6 +220,7 @@ export function makeRoad(track, land, look, { mirror = null, time, lamps = null 
     roadLength: { value: track.length },
     mirror: { value: mirror?.texture ?? null },
     mirrorPower: { value: look.mirrorPower ?? 1 },
+    mirrorFar: { value: look.mirrorFar ?? 9000 },
     view: { value: mirror?.view ?? new THREE.Vector2(1, 1) },
     lampGap: { value: lamps?.gap ?? 40 },
     lampLat: { value: lamps?.lat ?? 8 },
@@ -227,10 +241,13 @@ export function makeRoad(track, land, look, { mirror = null, time, lamps = null 
         varying vec2 vRoad; varying vec3 vMore;
         uniform sampler2D roadMap, roadDetail, sideMap, sideDetail, mirror;
         uniform vec3 sideTint, landTint, roadTint, lineColor, kerbA, kerbB, lampColor;
-        uniform float sideSize, raggedness, half1, edge1, roadLength, time, mirrorPower, lampGap, lampLat; uniform vec2 view;
+        uniform float sideSize, raggedness, half1, edge1, roadLength, time, mirrorPower, mirrorFar, lampGap, lampLat; uniform vec2 view;
         ${NOISE}`,
       )
-      .replace('#include <color_fragment>', `float rough = 0.9, pool = 0.0; vec2 bump = vec2(0.0);\n${COLOR}`)
+      .replace(
+        '#include <color_fragment>',
+        `float rough = 0.9, pool = 0.0, shine = 0.0; vec2 bump = vec2(0.0);\n${COLOR}`,
+      )
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(rough, 0.03, 1.0);')
       .replace(
         '#include <normal_fragment_maps>',

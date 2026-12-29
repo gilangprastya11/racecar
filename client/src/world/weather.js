@@ -1,8 +1,13 @@
 // Rain, snow, leaves and dust in the air round the camera.
 import * as THREE from 'three';
+import { beamUniforms, CONE_GLSL } from '../render/beams.js';
 import { airUniforms } from '../render/fog.js';
 
 const VERT = /* glsl */ `
+  #ifdef STREAK
+    ${CONE_GLSL}
+    varying vec3 lamps;
+  #endif
   #include <fog_pars_vertex>
   attribute vec4 seed; uniform vec3 box, drift, going, tremble; uniform float time, size, streak;
   varying vec2 u; varying float r1, near1;
@@ -12,7 +17,7 @@ const VERT = /* glsl */ `
     vec3 eye = normalize(p); u = position.xy; r1 = seed.w;
     float far = length(p); near1 = smoothstep(0.5, 2.0, far) * smoothstep(box.x * 0.5, box.x * 0.3, far);
     #ifdef STREAK
-      vec3 way = going * streak; vec3 side = normalize(cross(way, eye)); w += side * position.x * size * (1.0 + far * 0.05) + way * position.y;
+      vec3 way = going * streak; vec3 side = normalize(cross(way, eye)); w += side * position.x * size * (1.0 + far * 0.05) + way * position.y; lamps = coneLight(w);
     #else
       float a = seed.x * 40.0 + time * (seed.y - 0.5) * SPIN; vec3 right = normalize(cross(eye, vec3(0.0, 1.0, 0.0))), up = cross(right, eye);
       vec2 q = mat2(cos(a), -sin(a), sin(a), cos(a)) * position.xy; q.x *= mix(1.0, cos(time * 3.0 * (seed.z + 0.3) + seed.x * 30.0), FLUTTER);
@@ -22,12 +27,15 @@ const VERT = /* glsl */ `
     #include <fog_vertex>
   }`;
 const FRAG = /* glsl */ `
+  #ifdef STREAK
+    varying vec3 lamps;
+  #endif
   #include <fog_pars_fragment>
   uniform vec3 colA, colB; uniform float alpha; varying vec2 u; varying float r1, near1;
   void main() {
     float a = near1 * alpha; vec3 c = mix(colA, colB, r1);
     #ifdef STREAK
-      a *= (1.0 - abs(u.x) * 2.0) * smoothstep(0.5, 0.1, abs(u.y));
+      a *= (1.0 - abs(u.x) * 2.0) * smoothstep(0.5, 0.1, abs(u.y)); c += lamps * 0.3; a *= 1.0 + dot(lamps, vec3(0.2));
     #elif defined(LEAF)
       vec2 q = u * vec2(1.0, 1.7); float leaf = 1.0 - smoothstep(0.3, 0.36, length(q) + abs(u.x) * 0.25); a *= leaf; c *= 0.7 + 0.6 * smoothstep(0.0, 0.05, abs(u.y));
     #else
@@ -59,6 +67,7 @@ export function makeWeather(
   const v3 = (c) => new THREE.Vector3(...c),
     u = {
       ...airUniforms(),
+      ...(kind === 'rain' ? beamUniforms() : {}),
       box: { value: new THREE.Vector3(box, box * 0.6, box) },
       drift: { value: new THREE.Vector3() },
       going: { value: new THREE.Vector3(0, -1, 0) },

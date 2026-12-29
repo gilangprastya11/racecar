@@ -3,11 +3,14 @@ import { hills, smooth } from '../../../../shared/maths.js';
 import { cornerBoards, guardRail } from '../barriers.js';
 import { makeGrass } from '../grass.js';
 import { makePlants } from '../plants.js';
+import { powerLine } from '../power-line.js';
 import { makeProps } from '../props.js';
 import { alongRoad, overLand } from '../scatter.js';
 import { makeWeather } from '../weather.js';
 
 export const look = {
+  mist: { mist: 0.006, sun: [1.5, 0.78, 0.36], color: [0.05, 0.04, 0.05], fall: 0.05 },
+  mirror: true,
   wind: [0.9, 0.5],
   sky: {
     gain: 0.5,
@@ -30,7 +33,7 @@ export const look = {
     landTint: [0.9, 0.85, 0.75],
     roadTint: [0.72, 0.72, 0.76],
     lines: 2,
-    flags: ['LEAVES'],
+    flags: ['LEAVES', 'DAMP'],
     ragged: 0.5,
   },
   land: {
@@ -47,7 +50,8 @@ export const look = {
   grade: {
     exposure: 0.92,
     saturation: 1.12,
-    contrast: 0.36,
+    contrast: 0.4,
+    black: 0.012,
     shafts: 0.55,
     shadows: [0.004, 0.002, 0.014],
     lights: [0.02, 0.008, -0.02],
@@ -77,6 +81,7 @@ const RED = [
   ];
 
 export async function build(world) {
+  powerLine(world, { side: -1, from: 120, to: 1500 });
   const k = world.quality.plants;
   guardRail(world, { color: '#d9d4c8' });
   cornerBoards(world, { back: '#c4161c', front: '#ffffff' });

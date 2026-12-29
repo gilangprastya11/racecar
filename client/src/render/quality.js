@@ -16,6 +16,7 @@ const LEVELS = {
     rain: 1,
     smoke: 1,
     shafts: true,
+    volume: true,
   },
   medium: {
     id: 'medium',
@@ -33,6 +34,7 @@ const LEVELS = {
     rain: 0.7,
     smoke: 0.7,
     shafts: true,
+    volume: true,
   },
   low: {
     id: 'low',
@@ -50,6 +52,7 @@ const LEVELS = {
     rain: 0.45,
     smoke: 0.45,
     shafts: false,
+    volume: false,
   },
 };
 export const isPhone = () => matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900;
