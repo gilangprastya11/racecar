@@ -12,9 +12,14 @@ const list = (id) => {
 export async function save(url, file) {
   if (existsSync(file)) return file;
   mkdirSync(path.dirname(file), { recursive: true });
-  const r = await fetch(url, HEAD);
-  if (!r.ok) throw new Error(`${r.status} ${url}`);
-  writeFileSync(`${file}.part`, Buffer.from(await r.arrayBuffer()));
+  let data = null;
+  // a download can stop half way: try again instead of waiting
+  for (let k = 0; k < 5 && !data; k++)
+    data = await fetch(url, { ...HEAD, signal: AbortSignal.timeout(25000 + k * 20000) })
+      .then((r) => (r.ok ? r.arrayBuffer() : null))
+      .catch(() => null);
+  if (!data) throw new Error(`could not load ${url}`);
+  writeFileSync(`${file}.part`, Buffer.from(data));
   renameSync(`${file}.part`, file);
   return file;
 }

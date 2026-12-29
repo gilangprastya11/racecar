@@ -56,7 +56,7 @@ export class Rival {
       n.z = ease(n.z, g.z, 9, dt);
       n.yaw += turn(n.yaw, g.yaw) * (1 - Math.exp(-10 * dt));
     }
-    const at = this.track.locate(n.x, n.z, this.i);
+    const at = this.track.locate(n.x, n.z, this.i, g.y);
     if (Math.abs(at.lat) > this.track.edge + 25) this.i = -1;
     else this.i = at.i;
     const air = s.mode & MODE.AIR;

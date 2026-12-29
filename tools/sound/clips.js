@@ -29,6 +29,7 @@ export const EFFECTS = () => ({
     skid2: even('skidCorners', 2.2, { hp: 480, fade: 0.5 }),
     dirt: even('dirt', 1.3, { hp: 90, from: 0.5, to: 5, fade: 0.4 }),
     wet: even('wetRoad', 4, { hp: 350, from: 6, to: 13, fade: 0.8 }),
+    roll: even('cart', 1.7, { hp: 70, from: 33.6, to: 37, fade: 0.4 }), // small wheels on a hard, hollow track
     rush: even('windNoise', 5, { from: 10, to: 60, fade: 1 }),
   },
   hits: {
@@ -50,4 +51,7 @@ export const PLACES = () => ({
   cliffs: { bed: even('surf', 14, { from: 1, to: 41, fade: 3, want: 0.11 }), some: [hit('gulls', 1.2, 2, 1.5, { hp: 700, want: 0.06 }), hit('gulls', 45, 47, 3, { hp: 900, want: 0.05 })] },
   canyon: { bed: even('windDry', 12, { from: 30, to: 105, fade: 2, want: 0.1 }), some: [hit('hawk', 3.7, 4.6, 1.8, { hp: 500, want: 0.06 }), hit('hawk', 9, 10, 1.6, { hp: 500, want: 0.05 })] },
   alps: { bed: even('windCold', 12, { from: 4, to: 40, fade: 2, want: 0.11 }), some: [hit('owl', 6.2, 8, 2.2, { want: 0.05 })] },
+  garden: { bed: even('gardenBirds', 14, { hp: 250, from: 8, to: 110, fade: 3, want: 0.08 }), some: [hit('bees', 26, 27, 3.2, { pre: 0.3, hp: 120, want: 0.05 }), hit('forest', 0.2, 1.4, 1.9, { hp: 900, want: 0.06 }), hit('gardenBirds', 142, 146, 2.4, { pre: 0.1, hp: 600, want: 0.06 })] },
+  lounge: { bed: even('clock', 12, { hp: 60, from: 2, to: 25, fade: 1, want: 0.03 }), some: [hit('meows', 0, 0.6, 1.3, { hp: 150, want: 0.09 }), hit('meows', 2, 2.8, 1.3, { hp: 150, want: 0.08 }), hit('meows', 13, 13.6, 1.4, { hp: 150, want: 0.08 }), hit('purr', 4, 6, 4, { pre: 0.2, hp: 40, want: 0.07 })] },
+  circuit: { bed: even('woodshop', 14, { hp: 60, lp: 5000, from: 40, to: 200, fade: 3, want: 0.06 }), some: [hit('pipes', 1, 2.6, 0.9, { lp: 2600, want: 0.04 }), hit('clock', 28, 30, 3, { hp: 60, want: 0.05 })] },
 });

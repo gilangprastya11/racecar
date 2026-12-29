@@ -1,4 +1,4 @@
-// How much the built game downloads for one race: node tools/weight.js [arena] (after npm run build). Runs it in a folder, as behind a proxy.
+// How much the built game downloads for one race: node tools/weight.js [arena] [files] (after npm run build). Runs it in a folder, as behind a proxy.
 import http from 'node:http';
 import { createApp } from '../server/app.js';
 import { launchChrome } from './chrome.js';
@@ -28,7 +28,13 @@ const browser = await launchChrome(),
   cdp = await page.context().newCDPSession(page);
 let sum = 0;
 await cdp.send('Network.enable');
-cdp.on('Network.loadingFinished', (e) => (sum += e.encodedDataLength));
+const names = new Map(),
+  files = [];
+cdp.on('Network.responseReceived', (e) => names.set(e.requestId, e.response.url.split('/racing/')[1]));
+cdp.on('Network.loadingFinished', (e) => {
+  sum += e.encodedDataLength;
+  files.push([e.encodedDataLength, names.get(e.requestId)]);
+});
 page.on('response', (r) => r.status() >= 400 && console.log('missing', r.url()));
 page.on('pageerror', (e) => console.log('pageerror', e.message));
 page.on('console', (m) => m.type() === 'error' && console.log(m.text()));
@@ -44,6 +50,8 @@ await page.getByRole('button', { name: 'Start the race' }).click();
 await page.waitForSelector('.hud');
 await page.waitForFunction(() => /^0:0[1-9]/.test(document.querySelector('.clock b').textContent), null, { timeout: 40000 });
 console.log(arena, 'racing after', mb());
+if (process.argv[3] === 'files')
+  for (const [size, name] of files.sort((a, b) => b[0] - a[0]).slice(0, 40)) console.log(Math.round(size / 1000), 'kB', name);
 await browser.close();
 proxy.closeAllConnections();
 proxy.close();

@@ -21,6 +21,7 @@ export class ChaseCamera {
     this.fov = 60;
     this.shake = 0;
     this.stretch = 0;
+    this.push = 0;
     this.t = 0;
     this.i = -1;
   }
@@ -81,12 +82,14 @@ export class ChaseCamera {
     this.camera.position.copy(this.eye);
     this.camera.lookAt(this.goal);
     if (v.fixed) this.camera.rotateZ(-p.roll * 0.5);
-    this.fov = ease(this.fov, v.fov + (this.calm ? 4 : 17) * fast ** 1.4, 3, dt);
+    // a boost pad opens the view for a moment
+    this.push = p.boost ? 1 : ease(this.push, 0, 1.6, dt);
+    this.fov = ease(this.fov, v.fov + (this.calm ? 4 : 17) * fast ** 1.4 + (this.calm ? 2 : 11) * this.push, 3, dt);
     this._lens(this.fov);
   }
   /** Never inside a wall or the ground. */
   _stayInside() {
-    const at = this.track.locate(this.eye.x, this.eye.z, this.i),
+    const at = this.track.locate(this.eye.x, this.eye.z, this.i, this.eye.y - 2),
       most = this.track.edge - 0.35;
     this.i = Math.abs(at.lat) > 40 ? -1 : at.i;
     let lat = at.lat;

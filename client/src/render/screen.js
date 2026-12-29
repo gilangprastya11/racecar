@@ -1,5 +1,6 @@
 // Everything that happens to the picture after the world is drawn: glow, light shafts, speed blur, drops on the lens, colours.
 import * as THREE from 'three';
+import { Closeup } from './closeup.js';
 import { pass, whole } from './pass.js';
 import { Volume } from './volume.js';
 
@@ -32,6 +33,9 @@ const SHAFTS = /* glsl */ `
   }`;
 const FINAL = /* glsl */ `
   uniform sampler2D map, glow, shafts, drops;
+  #ifdef CLOSE
+    uniform sampler2D soft1, dark1; uniform vec2 closeSize; uniform float shade;
+  #endif
   #ifdef VOLUME
     uniform sampler2D air1; uniform highp sampler2D depth; uniform mat4 unproject; uniform vec2 airSize;
   #endif
@@ -75,6 +79,12 @@ const FINAL = /* glsl */ `
       for (int i = 0; i < 7; i++) c += texture2D(map, uv - out1 * blur * 0.085 * (float(i) / 7.0 + j)).rgb;
       c /= 7.0;
     } else c = texture2D(map, uv).rgb;
+    #ifdef CLOSE
+      vec4 far1 = texture2D(soft1, uv); c = mix(c, far1.rgb, smoothstep(0.04, 0.3, far1.a));
+      vec2 h1 = 1.0 / closeSize; // four points take the grain out
+      float dark = (texture2D(dark1, uv + h1 * vec2(-1.5, -0.5)).r + texture2D(dark1, uv + h1 * vec2(0.5, -1.5)).r + texture2D(dark1, uv + h1 * vec2(1.5, 0.5)).r + texture2D(dark1, uv + h1 * vec2(-0.5, 1.5)).r) * 0.25;
+      c *= mix(1.0, dark, shade * (1.0 - far1.a));
+    #endif
     c += texture2D(glow, uv).rgb * glowPower;
     #ifdef VOLUME
       c += inAir(uv);
@@ -127,6 +137,10 @@ export class Screen {
         grain: 0.025,
         vignette: 0.35,
         black: 0,
+        soft1: null,
+        dark1: null,
+        closeSize: new THREE.Vector2(1, 1),
+        shade: 0.8,
         air1: null,
         depth: null,
         unproject: new THREE.Matrix4(),
@@ -139,6 +153,7 @@ export class Screen {
     );
     this.look = this.final.uniforms;
     this.volume = quality.volume ? new Volume(quality) : null;
+    this.closeup = quality.volume ? new Closeup(quality) : null;
     this.sun = null; // direction of the sun, for shafts
   }
   setSize(w, h) {
@@ -150,6 +165,7 @@ export class Screen {
     if (this.volume) {
       this.main.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType);
       this.volume.setSize(w, h);
+      this.closeup.setSize(w, h);
     }
     this.steps = [];
     for (let i = 0, a = w >> 1, b = h >> 1; i < this.levels; i++, a >>= 1, b >>= 1)
@@ -164,6 +180,9 @@ export class Screen {
   show(world) {
     this.volume?.show(world);
     this._define('VOLUME', !!this.volume?.on);
+    this.closeup?.show(world?.look.close);
+    this._define('CLOSE', !!this.closeup?.on);
+    this.look.shade.value = world?.look.close?.shade ?? 0.8;
   }
   setDrops(texture) {
     this.look.drops.value = texture;
@@ -213,6 +232,12 @@ export class Screen {
       u.depth.value = this.main.depthTexture;
       u.unproject.value.copy(camera.projectionMatrixInverse);
     }
+    if (this.closeup?.on) {
+      const { soft, dark } = this.closeup.render((m, t) => this._draw(m, t), this.main, camera);
+      this.look.soft1.value = soft;
+      this.look.dark1.value = dark;
+      this.look.closeSize.value.set(this.w / 2, this.h / 2);
+    }
     this.look.map.value = this.main.texture;
     this.look.glow.value = steps[0][1].texture;
     if (this.rays) {
@@ -244,6 +269,7 @@ export class Screen {
   dispose() {
     this.free();
     this.volume?.dispose();
+    this.closeup?.dispose();
     for (const m of [this.down, this.up, this.beam, this.final]) m.dispose();
   }
 }

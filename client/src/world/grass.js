@@ -4,7 +4,7 @@ import { airUniforms } from '../render/fog.js';
 
 const VERT = /* glsl */ `
   #include <fog_pars_vertex>
-  attribute vec4 seed; uniform sampler2D land; uniform vec4 grid; uniform vec2 size, wind; uniform float reach, time, tall, bald; uniform vec3 sun;
+  attribute vec4 seed; uniform sampler2D land; uniform vec4 grid; uniform vec2 size, wind; uniform float reach, time, tall, bald, begin; uniform vec3 sun;
   varying vec3 tone; varying float up1;
   vec2 cellAt(ivec2 p) { return texelFetch(land, clamp(p, ivec2(0), ivec2(size) - 1), 0).rg; }
   float h1(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -17,7 +17,7 @@ const VERT = /* glsl */ `
     float steep = max(abs(b.x - a.x), abs(c.x - a.x)) / grid.z;
     float far = length(at - cameraPosition.xz) / reach;
     float patchy = n1(at * 0.09), size1 = tall * (0.55 + 0.75 * seed.z) * (0.6 + 0.8 * patchy);
-    size1 *= smoothstep(1.0, 0.75, far) * smoothstep(0.7, 2.2, hd.y) * (1.0 - smoothstep(0.55, 0.9, steep)) * step(bald, patchy + seed.w * 0.25);
+    size1 *= smoothstep(1.0, 0.75, far) * smoothstep(begin, begin + 1.5, hd.y) * (1.0 - smoothstep(0.55, 0.9, steep)) * step(bald, patchy + seed.w * 0.25);
     float ca = cos(seed.w * 40.0), sa = sin(seed.w * 40.0);
     vec3 p = position; p.xz = mat2(ca, -sa, sa, ca) * p.xz;
     float bend = (sin(time * 2.1 + at.x * 0.35 + at.y * 0.22) * 0.5 + 0.7) * p.y * p.y * 0.4;
@@ -37,33 +37,66 @@ const FRAG = /* glsl */ `
     #include <fog_fragment>
   }`;
 
+/** Blades seen from close by: several pieces long, bent over and pointed. */
+function wideBlades(rand, { count = 5, parts = 4, wide = 0.05, lean = 0.5, room = 0.4 }) {
+  const pos = [];
+  for (let i = 0; i < count; i++) {
+    const a = rand() * 6.283,
+      r = rand() * room,
+      way = rand() * 6.283,
+      high = 0.6 + rand() * 0.4,
+      bend = lean * (0.4 + rand() * 0.9);
+    const at = (u, side) => {
+      const w = wide * side * (1 - u ** 2.2),
+        out = bend * u * u;
+      return [
+        Math.cos(a) * r + Math.cos(way) * out - Math.sin(way) * w,
+        high * (u - 0.22 * bend * u * u),
+        Math.sin(a) * r + Math.sin(way) * out + Math.cos(way) * w,
+      ];
+    };
+    for (let k = 0; k < parts; k++) {
+      const u = k / parts,
+        v = (k + 1) / parts;
+      pos.push(...at(u, -1), ...at(u, 1), ...at(v, -1));
+      if (k < parts - 1) pos.push(...at(v, -1), ...at(u, 1), ...at(v, 1));
+    }
+  }
+  return pos;
+}
+
 /** colors: [dark, light]. bald: 0 (everywhere) to 1 (nowhere). */
-export function makeGrass(world, { colors, many = 16000, reach = 62, tall = 0.5, bald = 0.1 }) {
+export function makeGrass(
+  world,
+  { colors, many = 16000, reach = 62, tall = 0.5, bald = 0.1, blade = null, from = 0.7 },
+) {
   const { land, quality, rand } = world,
     n = Math.round(many * quality.plants),
     pos = [],
     blades = quality.id === 'low' ? 5 : 8;
-  for (let i = 0; i < blades; i++) {
-    const a = rand() * 6.283,
-      r = 0.1 + rand() * 0.25,
-      x = Math.cos(a) * r,
-      z = Math.sin(a) * r,
-      t = rand() * 6.283,
-      w = 0.045,
-      lean = 0.18 + rand() * 0.3,
-      h = 0.65 + rand() * 0.35;
-    pos.push(
-      x - Math.cos(t) * w,
-      0,
-      z - Math.sin(t) * w,
-      x + Math.cos(t) * w,
-      0,
-      z + Math.sin(t) * w,
-      x + Math.cos(a) * lean,
-      h,
-      z + Math.sin(a) * lean,
-    );
-  }
+  if (blade) pos.push(...wideBlades(rand, blade));
+  else
+    for (let i = 0; i < blades; i++) {
+      const a = rand() * 6.283,
+        r = 0.1 + rand() * 0.25,
+        x = Math.cos(a) * r,
+        z = Math.sin(a) * r,
+        t = rand() * 6.283,
+        w = 0.045,
+        lean = 0.18 + rand() * 0.3,
+        h = 0.65 + rand() * 0.35;
+      pos.push(
+        x - Math.cos(t) * w,
+        0,
+        z - Math.sin(t) * w,
+        x + Math.cos(t) * w,
+        0,
+        z + Math.sin(t) * w,
+        x + Math.cos(a) * lean,
+        h,
+        z + Math.sin(a) * lean,
+      );
+    }
   const g = new THREE.InstancedBufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute(
@@ -98,6 +131,7 @@ export function makeGrass(world, { colors, many = 16000, reach = 62, tall = 0.5,
       time: world.time,
       tall: { value: tall },
       bald: { value: bald },
+      begin: { value: from },
       sun: { value: world.sky.sun },
       sunColor: { value: v3(l.color).multiplyScalar(l.power) },
       above: { value: v3(l.above) },

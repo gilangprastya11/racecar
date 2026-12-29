@@ -1,4 +1,5 @@
 // Pictures of arenas into shots/: node tools/world-photo.js neon,alps 40,700 [quality=low] [size=932x430] [name=x] [side=..] [up=..] [back=..]
+// Or from one place to another, several with a semicolon: node tools/world-photo.js lounge - gaze='20,5,-60>50,8,-55'
 import { mkdirSync } from 'node:fs';
 import { createServer } from 'vite';
 import { launchChrome } from './chrome.js';
@@ -18,6 +19,12 @@ async function visit(arena) {
   await page.goto(`http://127.0.0.1:${vite.httpServer.address().port}/dev/world.html?arena=${arena}&quality=${o.quality ?? 'high'}`);
   const ok = await page.waitForFunction(() => document.title === 'ready', null, { timeout: 60000 }).then(() => true, () => false);
   if (!ok) console.log(arena, 'did not get ready');
+  else if (o.gaze)
+    for (const [i, g] of o.gaze.split(';').entries()) {
+      const [eye, to] = g.split('>').map((p) => p.split(',').map(Number));
+      await page.evaluate(([a, b, fov]) => window.gaze(a, b, { fov, frames: 40 }), [eye, to, Number(o.fov ?? 45)]);
+      await page.screenshot({ path: `shots/${o.name ?? arena}-g${i}.jpg`, quality: 90, type: 'jpeg' });
+    }
   else
     for (const s of places.split(',')) {
       const info = await page.evaluate(([s, v]) => window.shoot(s, v), [Number(s), view]);

@@ -21,7 +21,7 @@ const cars = await Promise.all(
       plate: ['KIRA', 'MAX', 'LEO', 'YUKI', 'SAM'][i],
     });
     m.position.y = 0;
-    world.scene.add(m);
+    world.addCar(m);
     return m;
   }),
 );
@@ -55,6 +55,16 @@ window.shoot = (s, { back = 6.2, side = 0, up = 2.1, look = 6, lat = 0, frames =
     built: Math.round(built),
   };
 };
+/** From one place to another, for looking at single things. */
+window.gaze = (eye, to, { fov = 45, frames = 14 } = {}) => {
+  stage.camera.fov = fov;
+  stage.camera.position.set(...eye);
+  stage.camera.lookAt(...to);
+  stage.camera.updateProjectionMatrix();
+  own.at.set(...to);
+  for (let i = 0; i < frames; i++) stage.render(1 / 60, own);
+  return { calls: stage.renderer.info.render.calls };
+};
 /** Mean time of a frame, with the graphics card finished. */
 window.pace = (n = 90) => {
   const gl = stage.renderer.getContext(),
@@ -66,6 +76,36 @@ window.pace = (n = 90) => {
     gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
   }
   return +((performance.now() - t) / n).toFixed(2);
+};
+/** Things that stand in the road: { name: how many metres into it }. Between the wheels and the roof of a car. */
+window.blocked = () => {
+  const { track } = world,
+    out = {},
+    skip = /^(track|floor|rug|arch|outside|ceiling|wall|)$/,
+    at = new THREE.Vector3(),
+    m = new THREE.Matrix4();
+  world.scene.updateMatrixWorld(true);
+  world.scene.traverse((o) => {
+    if (!o.isMesh || skip.test(o.name) || cars.some((c) => c.getObjectById(o.id))) return;
+    const p = o.geometry.attributes.position,
+      step = Math.max(1, Math.floor(p.count / 1500));
+    for (let k = 0; k < (o.isInstancedMesh ? o.count : 1); k++) {
+      m.copy(o.matrixWorld);
+      if (o.isInstancedMesh) {
+        const own1 = new THREE.Matrix4();
+        o.getMatrixAt(k, own1);
+        m.multiply(own1);
+      }
+      for (let i = 0; i < p.count; i += step) {
+        at.fromBufferAttribute(p, i).applyMatrix4(m);
+        const q = track.locate(at.x, at.z, -1, at.y),
+          up = at.y - track.height(q.s, q.lat),
+          deep = track.edge - Math.abs(q.lat);
+        if (deep > 0.3 && up > 0.35 && up < 2.6) out[o.name] = Math.max(out[o.name] ?? 0, +deep.toFixed(1));
+      }
+    }
+  });
+  return out;
 };
 window.stage = stage;
 window.world = world;

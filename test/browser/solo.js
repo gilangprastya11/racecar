@@ -17,7 +17,7 @@ async function tour([arena, car, size, quality]) {
   await page.evaluate(() => window.__game.drive('hard'));
   await time(page, 15);
   const r = await report(page);
-  assert.ok(r.s > 250 && r.s < 1500, `${arena}: went ${r.s} m`);
+  assert.ok(r.s > 250 && r.s < 1500, `${arena}: went ${r.s} m ${JSON.stringify(r)}`);
   assert.equal(r.lap, 1);
   await page.screenshot({ path: `shots/solo-${arena}.jpg`, type: 'jpeg', quality: 82 });
   console.log(arena, car, size, quality, `${r.s} m`, `${r.kmh} km/h`, `frame ${r.ms} ms, slowest ${r.slow} ms`);
@@ -104,6 +104,10 @@ const jobs = [
   () => tour(['cliffs', 'granturo', 'pc', 'medium']),
   () => tour(['canyon', 'titan', 'landscape', 'low']),
   () => tour(['alps', 'volt', 'pc', 'high']),
+  () => tour(['garden', 'wedge', 'pc', 'high']),
+  () => tour(['lounge', 'granturo', 'phone', 'low']),
+  () => tour(['circuit', 'strada', 'pc', 'high']),
+  () => tour(['garden', 'titan', 'landscape', 'low']),
   keys,
   slow,
 ];

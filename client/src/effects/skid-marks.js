@@ -48,8 +48,8 @@ export class SkidMarks {
     world.scene.add(this.mesh);
     world.mirror?.hide.push(this.mesh);
   }
-  /** key: which wheel. how: 0 to 1. */
-  draw(key, x, z, how) {
+  /** key: which wheel. y: tells a bridge from the road below it. how: 0 to 1. */
+  draw(key, x, y, z, how) {
     const old = this.last.get(key);
     if (how < 0.08) {
       if (old) this.last.delete(key);
@@ -70,7 +70,7 @@ export class SkidMarks {
     const nx = (dz / d) * WIDE,
       nz = (-dx / d) * WIDE,
       at = (px, pz) => {
-        const w = this.track.locate(px, pz, old.i ?? -1);
+        const w = this.track.locate(px, pz, old.i ?? -1, y);
         old.i = w.i;
         return [px, this.track.height(w.s, w.lat) + 0.012, pz];
       };

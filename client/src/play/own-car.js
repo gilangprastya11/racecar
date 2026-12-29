@@ -150,6 +150,7 @@ export class OwnCar {
       load: b.engine.load,
       shifted: b.engine.shifted,
       skid: b.skid,
+      boost: b.boost,
       ghost: this.ghost > 0,
       s: b.s,
       lat: b.lat,

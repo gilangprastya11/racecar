@@ -147,6 +147,8 @@ class Sound {
       off = p.air ? 0 : p.wheels.filter((w) => w.ground === 'verge').length / 4,
       wet = this.arena === 'neon',
       snow = this.arena === 'alps',
+      plastic = this.arena === 'lounge' || this.arena === 'circuit',
+      push = p.boost ? 1 : 0,
       t = this.tyres,
       set = (k, g, rate = 1, tone = 18000) => {
         t[k].g.setTargetAtTime(g, now, 0.05);
@@ -157,8 +159,14 @@ class Sound {
     set('skid', squeal * 0.8, 0.86 + quick * 0.24);
     set('skid2', squeal * 0.55, 0.92 + slide * 0.16);
     set('dirt', off * clamp(quick * 5, 0, 1) * 0.85 + (snow ? slide * 0.7 : 0), 0.8 + quick * 0.5, snow ? 2600 : 9000);
-    set('wet', (wet ? 0.75 : snow ? 0.3 : 0.06) * quick ** 0.8, 0.8 + quick * 0.4, wet ? 14000 : 5000);
-    set('rush', quick ** 1.8 * 0.62, 0.7 + quick * 0.8, 1200 + quick * 5000);
+    set(
+      'wet',
+      (wet ? 0.75 : snow ? 0.3 : this.arena === 'garden' ? 0.4 : plastic ? 0 : 0.06) * quick ** 0.8,
+      0.8 + quick * 0.4,
+      wet ? 14000 : 5000,
+    );
+    set('roll', plastic && !p.air ? 0.5 * quick ** 0.7 : 0, 0.8 + quick * 1.1, 2500 + quick * 5000);
+    set('rush', quick ** 1.8 * 0.62 + push * 0.5, 0.7 + quick * 0.8 + push * 0.5, 1200 + quick * 5000 + push * 5000);
   }
   /** Now and then a bird, or thunder. */
   _nature(dt) {

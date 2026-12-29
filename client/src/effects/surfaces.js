@@ -34,4 +34,24 @@ export const SURFACES = {
     mark: [0.03, 0.04, 0.055],
     markPower: 0.65,
   },
+  garden: {
+    trail: { color: [0.34, 0.25, 0.15], alpha: 0.13, size: [0.25, 1.7], life: 0.7, up: 1.6, from: 14 },
+    slide: { color: [0.36, 0.24, 0.13], alpha: 0.4, size: [0.35, 2.4], life: 0.9, up: 1.7 },
+    verge: { color: [0.32, 0.2, 0.1], alpha: 0.5, size: [0.35, 2.6], life: 1, up: 2.2 },
+    mark: [0.02, 0.012, 0.006],
+    markPower: 0.7,
+  },
+  // rubber on smooth plastic: a little smoke and thin lines
+  lounge: {
+    slide: { color: [0.8, 0.76, 0.7], alpha: 0.2, size: [0.3, 2.2], life: 1, up: 0.6 },
+    verge: { color: [0.8, 0.76, 0.7], alpha: 0.14, size: [0.3, 1.8], life: 0.8, up: 0.6 },
+    mark: [0.02, 0.012, 0.01],
+    markPower: 0.4,
+  },
+  circuit: {
+    slide: { color: [0.55, 0.57, 0.62], alpha: 0.2, size: [0.3, 2.2], life: 1, up: 0.6 },
+    verge: { color: [0.55, 0.57, 0.62], alpha: 0.14, size: [0.3, 1.8], life: 0.8, up: 0.6 },
+    mark: [0.02, 0.02, 0.024],
+    markPower: 0.5,
+  },
 };

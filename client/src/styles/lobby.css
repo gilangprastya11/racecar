@@ -91,7 +91,7 @@ table i {
   opacity: 0.55;
 }
 .panel .arenas {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
 }
 .panel > .btn.go,
 .panel > .wait {

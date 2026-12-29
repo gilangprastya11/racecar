@@ -156,12 +156,14 @@ section.car {
 }
 .alone > .btn.go {
   position: sticky;
-  bottom: -4px;
+  bottom: 0;
+  /* nothing of the settings shows below it while you scroll */
+  box-shadow: 0 24px 0 #15161b;
 }
 
 .arenas {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 10px;
 }
 .arena {

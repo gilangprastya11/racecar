@@ -49,5 +49,12 @@ export const SOURCES = {
   forest: ['Red_Library_Animals_Birds', 'R01-32-Small Bird Echoes in Forest'],
   hawk: ['Red_Library_Animals_Birds', 'R30-34-Red Tailed Hawk'],
   owl: ['Red_Library_Animals_Birds', 'R01-27-Great Horned Owl Hoot'],
+  gardenBirds: ['aporee_21189_24615', 'birds302'],
+  meows: ['GOLD_TAPE_12_Animals', 'G12-36-Cat Meows'],
+  purr: ['aporee_66401_76770', '250116blancamichipurring01CRAPFX'],
+  clock: ['aporee_52813_60333', 'GrandfatherClock'],
+  woodshop: ['aporee_25786_29850', 'VillaArsonWoodWorkshop'],
+  cart: ['SSE_Library_OBJECTS', 'WHEELED/OBJWhled_Cart rolling in hallway; 2 takes_CS_USC'],
+  bees: ['SSE_Library_ANIMALS', 'INSECT/ANMLInsc_Bees swarming_CS_USC'],
   bell: ['GOLD_TAPE_19_20_Bells_Buzzers', 'G20-22-Fight Bell'],
 };

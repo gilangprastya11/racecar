@@ -8,7 +8,7 @@ import { Beams } from '../render/beams.js';
 import { Mirror } from '../render/mirror.js';
 import { Sky } from '../render/sky.js';
 import { groundReady } from './ground-textures.js';
-import { Land } from './land.js';
+import { Floor, Land } from './land.js';
 import { makeGantry } from './gantry.js';
 import { plantTextures } from './plants.js';
 import { makeRoad } from './road.js';
@@ -20,6 +20,9 @@ const PLACES = {
   cliffs: () => import('./places/cliffs.js'),
   canyon: () => import('./places/canyon.js'),
   alps: () => import('./places/alps.js'),
+  garden: () => import('./places/garden.js'),
+  lounge: () => import('./places/lounge.js'),
+  circuit: () => import('./places/circuit.js'),
 };
 const breathe = () => new Promise((ok) => setTimeout(ok, 0)); // lets the loading bar move
 
@@ -45,6 +48,31 @@ export class World {
     this.scene.add(o);
     return o;
   }
+  /** Cars on a raised track are not seen in the floor below it, and leaving them out saves time. */
+  addCar(model) {
+    this.scene.add(model);
+    if (this.track.arena.toy) model.add(this._under());
+    if (this.still) this.mirror?.hide.push(model);
+  }
+  /** A soft dark patch below a car, for places where no sun comes. */
+  _under() {
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.9, 5.6).rotateX(-Math.PI / 2).translate(0, 0.05, 0),
+      new THREE.ShaderMaterial({
+        vertexShader:
+          'varying vec2 u; void main() { u = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader:
+          'varying vec2 u; void main() { vec2 d = max(abs(u) - vec2(0.42, 0.55), 0.0) / vec2(0.58, 0.45); gl_FragColor = vec4(0.0, 0.0, 0.0, 0.62 * smoothstep(1.0, 0.0, length(d))); }',
+        transparent: true,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -3,
+        polygonOffsetUnits: -3,
+      }),
+    );
+    m.renderOrder = 2;
+    return m;
+  }
   onUpdate(f) {
     this._updates.push(f);
   }
@@ -64,12 +92,28 @@ export class World {
     setAir(this.scene, { ...look.air, sun: this.sky.sun, color: new THREE.Color(...look.air.color) });
     this._lights();
     await breathe();
-    this.land = new Land(this.track, (p) => shape(p, this));
+    // a room has a floor instead of hills
+    this.land = place.room ? new Floor(this.track) : new Land(this.track, (p) => shape(p, this));
     say(0.3);
     await breathe();
     // on a phone only the flat city can pay for real reflections
     if (look.mirror && (this.quality.id !== 'low' || look.mirror === 'flat'))
-      this.mirror = new Mirror(this.quality.mirror);
+      this.mirror = new Mirror(this.quality.mirror * (place.room ? 0.7 : 1));
+    if (place.room) {
+      await place.build(this);
+      if (this.mirror) this.mirror.hide = [...this.unseen];
+    } else await this._outside(place, say);
+    (place.gate ?? makeGantry)(this);
+    say(0.75);
+    await Promise.all([groundReady(), this.sky.ready(), ...plantTextures().map(loaded)]);
+    say(0.9);
+    this.scene.environment = this.sky.light();
+    this.scene.environmentIntensity = look.light.sky ?? 1;
+    return this;
+  }
+  /** Road, land and what stands on it. */
+  async _outside(place, say) {
+    const { look } = place;
     const road = this.add(
       makeRoad(this.track, this.land, look.road, {
         mirror: this.mirror,
@@ -88,14 +132,7 @@ export class World {
     say(0.55);
     await breathe();
     await place.build(this);
-    makeGantry(this);
     if (this.mirror) this.mirror.hide = [road, ...this.unseen];
-    say(0.75);
-    await Promise.all([groundReady(), this.sky.ready(), ...plantTextures().map(loaded)]);
-    say(0.9);
-    this.scene.environment = this.sky.light();
-    this.scene.environmentIntensity = look.light.sky ?? 1;
-    return this;
   }
   lampGap() {
     return this.track.length / Math.round(this.track.length / 40 / 2) / 2;
@@ -113,12 +150,30 @@ export class World {
     this.sun = sun;
     this.shadowSize = size;
     this.scene.add(sun, sun.target);
+    if (light.room) this._roomShadow(sun, light.room);
+  }
+  /** In a room the walls have to throw shadows too, so one picture holds the whole room and stays where it is. */
+  _roomShadow(sun, [x, y, z, reach]) {
+    this.still = true;
+    sun.shadow.mapSize.setScalar(this.quality.shadow * 2);
+    Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach });
+    sun.shadow.normalBias = 0.28;
+    sun.shadow.bias = -0.0012;
+    sun.target.position.set(x, y, z);
+    sun.position.copy(sun.target.position).addScaledVector(this.sky.sun, 350);
+    sun.updateMatrixWorld();
+    sun.target.updateMatrixWorld();
   }
   /** at: what the shadows are drawn around. */
   update(dt, camera, at) {
     this.time.value += dt;
+    this.watched?.copy(at); // what a cat looks at
     this._road(dt, camera, at);
     this.beams.update(camera);
+    if (!this.still) this._follow(camera, at);
+    for (const f of this._updates) f(dt, camera);
+  }
+  _follow(camera, at) {
     // a little ahead of the car, in whole shadow pixels so that edges do not swim
     const way = camera.getWorldDirection(new THREE.Vector3());
     way.y = 0;
@@ -134,12 +189,11 @@ export class World {
     this.sun.position.copy(this.sun.target.position).addScaledVector(s, 350);
     this.sun.updateMatrixWorld();
     this.sun.target.updateMatrixWorld();
-    for (const f of this._updates) f(dt, camera);
   }
   /** The piece of road in front of the camera: what mist and reflections go by. */
   _road(dt, camera, at) {
     const t = this.track,
-      { s } = t.locate(at.x, at.z),
+      { s } = t.locate(at.x, at.z, -1, at.y),
       back = t.at(s - 4),
       front = t.at(s + 26);
     this.ground = front.y;

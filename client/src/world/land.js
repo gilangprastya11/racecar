@@ -24,7 +24,7 @@ export class Land {
         const p = this.near(this.x0 + i * CELL, this.z0 + j * CELL),
           k = j * this.nx + i;
         this.top[k] = this.real(p);
-        this.h[k] = this.top[k] - (p.d < 7.5 ? 0.35 + 0.9 * smooth(7.5, 2, p.d) : 0);
+        this.h[k] = this.top[k] - (p.d < 7.5 && !track.deck(p.s) ? 0.35 + 0.9 * smooth(7.5, 2, p.d) : 0);
         this.dist[k] = p.d;
       }
   }
@@ -61,6 +61,7 @@ export class Land {
   }
   /** Height that joins the road at the barrier. */
   real(p) {
+    if (this.track.deck(p.s)) return this.shape(p); // the road is a bridge here
     const edge = this.track.height(p.s, p.side * this.track.edge),
       out = this.shape(p);
     return lerp(edge - 0.05, out, smooth(0, 1, p.d / 9) * 0.999);
@@ -87,5 +88,27 @@ export class Land {
     const a = this.height(x + 3, z) - this.height(x - 3, z),
       b = this.height(x, z + 3) - this.height(x, z - 3);
     return Math.hypot(a, b) / 6;
+  }
+}
+
+/** The flat floor of a room, with the same questions answered. */
+export class Floor {
+  constructor(track, margin = 40) {
+    this.track = track;
+    this.cell = CELL;
+    this.x0 = Math.min(...track.x) - margin;
+    this.z0 = Math.min(...track.z) - margin;
+    this.nx = Math.ceil((Math.max(...track.x) + margin - this.x0) / CELL) + 1;
+    this.nz = Math.ceil((Math.max(...track.z) + margin - this.z0) / CELL) + 1;
+  }
+  height() {
+    return 0;
+  }
+  slope() {
+    return 0;
+  }
+  /** Distance from the edge of the track, whatever its height. */
+  away(x, z) {
+    return Math.max(0, Math.abs(this.track.locate(x, z).lat) - this.track.edge);
   }
 }

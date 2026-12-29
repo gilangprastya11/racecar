@@ -4,7 +4,9 @@ Supercar racing in the browser for up to five people. One person creates a room,
 
 ![Racing through the rain on Neon Mile](docs/pictures/neon.jpg)
 
-## Five tracks
+## Eight tracks
+
+Five for full-size supercars:
 
 | | |
 | --- | --- |
@@ -12,7 +14,14 @@ Supercar racing in the browser for up to five people. One person creates a room,
 | ![Costa Alta](docs/pictures/cliffs.jpg) **Costa Alta**, cliffs above the sea | ![Red Canyon](docs/pictures/canyon.jpg) **Red Canyon**, desert dust at golden hour |
 | ![Aurora Ridge](docs/pictures/alps.jpg) **Aurora Ridge**, snow under northern lights | |
 
-The road is different on each: wet tarmac slides, snow slides more, and sand beside the road slows you down.
+And three where the cars are toys:
+
+| | |
+| --- | --- |
+| ![Backyard Dash](docs/pictures/garden.jpg) **Backyard Dash**, a muddy garden path between giant flowers | ![Living Room GP](docs/pictures/lounge.jpg) **Living Room GP**, under the sofa and over the coffee table, watched by the cat |
+| ![Pocket 4WD Cup](docs/pictures/circuit.jpg) **Pocket 4WD Cup**, a plastic circuit with a bridge in a toy workshop at night | |
+
+The road is different on each: wet tarmac slides, snow slides more, and sand beside the road slows you down. On the toy tracks, striped pads push you, and the raised edges of the plastic lead you back.
 
 ## Five cars
 

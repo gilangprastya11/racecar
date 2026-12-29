@@ -45,6 +45,7 @@ function strips(track, land) {
     const w = all.length;
     for (let i = 0; i < to - from; i++)
       for (let k = 0; k < w - 1; k++) {
+        if (track.deck((from + i + 0.5) * step)) continue;
         const a = i * w + k,
           b = a + w;
         index.push(a, b, a + 1, a + 1, b, b + 1);
@@ -62,14 +63,21 @@ function strips(track, land) {
 
 const COLOR = /* glsl */ `
   float lat = vRoad.x, s = vRoad.y, wide = abs(lat);
-  vec2 tile = vRoad / 3.6;
+  vec2 tile = vRoad / roadSize;
   vec3 road = texture2D(roadMap, tile).rgb;
   vec4 nr = texture2D(roadDetail, tile);
   float big = hills(vRoad * vec2(0.09, 0.02)), small = hills(vRoad * vec2(0.9, 0.35));
-  road = mix(vec3(dot(road, vec3(0.333))), road, 0.35) * roadTint * (0.72 + 0.6 * big);
+  #ifdef EARTH
+    road = mix(road, texture2D(roadMap, tile * 0.31 + 0.2).rgb, 0.4); // two sizes hide that the picture repeats
+  #else
+    road = mix(vec3(dot(road, vec3(0.333))), road, 0.35);
+  #endif
+  road *= roadTint * (0.72 + 0.6 * big);
   // patches where the road was mended
+  #ifndef EARTH
   float mend = step(0.83, hash12(floor(vec2(lat / 4.2 + 0.5, s / 17.0)))) * step(wide, half1 - 0.6);
   road *= mix(1.0, 0.76, mend);
+  #endif
   rough = mix(0.72, 0.95, nr.b); bump = (nr.rg - 0.5) * 2.0 * 0.8;
   // rubber where everybody drives
   float rubber = exp(-pow((lat - vMore.x) / 1.7, 2.0)) * (0.16 + 0.42 * vMore.y);
@@ -79,7 +87,9 @@ const COLOR = /* glsl */ `
   #define BAR(v, at, w, e) (1.0 - smoothstep((w) - (e), (w) + (e), abs((v) - (at))))
   float paint = 0.0; vec3 paintColor = lineColor;
   float side1 = BAR(wide, half1 - 0.32, 0.075, aa);
-  paint = side1;
+  #if LINES > 0
+    paint = side1;
+  #endif
   #if LINES == 1
     float dash = BAR(mod(s, 12.0), 3.0, 2.0, as1);
     paint = max(paint, BAR(lat, 0.0, 0.06, aa) * dash);
@@ -166,7 +176,7 @@ const COLOR = /* glsl */ `
   #endif
   diffuseColor.rgb = c;`;
 
-const MIRROR = /* glsl */ `
+export const MIRROR = /* glsl */ `
   #ifdef MIRROR
   {
     vec2 at = gl_FragCoord.xy / view; at.x = 1.0 - at.x; // the picture is turned left to right
@@ -190,6 +200,7 @@ const MIRROR = /* glsl */ `
 
 /** look: textures and colours of the arena. mirror: a Mirror, or null. */
 export function makeRoad(track, land, look, { mirror = null, time, lamps = null } = {}) {
+  // where the road stands on legs, plastic-track.js draws it
   const road = ground(look.road ?? 'asphalt'),
     side = ground(look.side),
     v3 = (c) => new THREE.Vector3(...c);
@@ -210,6 +221,7 @@ export function makeRoad(track, land, look, { mirror = null, time, lamps = null 
     sideSize: { value: look.sideSize ?? 4 },
     sideTint: { value: v3(look.sideTint ?? [1, 1, 1]) },
     landTint: { value: v3(look.landTint ?? [1, 1, 1]) },
+    roadSize: { value: look.roadSize ?? 3.6 },
     roadTint: { value: v3(look.roadTint ?? [1, 1, 1]) },
     lineColor: { value: v3(look.lineColor ?? [0.75, 0.75, 0.72]) },
     kerbA: { value: v3(look.kerbs?.[0] ?? [0.62, 0.05, 0.04]) },
@@ -241,7 +253,7 @@ export function makeRoad(track, land, look, { mirror = null, time, lamps = null 
         varying vec2 vRoad; varying vec3 vMore;
         uniform sampler2D roadMap, roadDetail, sideMap, sideDetail, mirror;
         uniform vec3 sideTint, landTint, roadTint, lineColor, kerbA, kerbB, lampColor;
-        uniform float sideSize, raggedness, half1, edge1, roadLength, time, mirrorPower, mirrorFar, lampGap, lampLat; uniform vec2 view;
+        uniform float roadSize, sideSize, raggedness, half1, edge1, roadLength, time, mirrorPower, mirrorFar, lampGap, lampLat; uniform vec2 view;
         ${NOISE}`,
       )
       .replace(

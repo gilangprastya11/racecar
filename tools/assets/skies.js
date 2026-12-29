@@ -8,7 +8,7 @@ import { sky } from './polyhaven.js';
 import { SKIES } from './sources.js';
 
 const OUT = 'client/public/assets/sky',
-  TOPS = { neon: 1.2, alps: 1.2, cliffs: 6, touge: 10, canyon: 10 };
+  TOPS = { neon: 1.2, alps: 1.2, cliffs: 6, touge: 10, canyon: 10, garden: 10, lounge: 8, circuit: 4 };
 mkdirSync(OUT, { recursive: true });
 const about = {};
 await Promise.all(
