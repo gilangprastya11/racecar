@@ -55,7 +55,7 @@ t = new Tape();
 const fx = EFFECTS();
 for (const [k, x] of Object.entries(fx.loops)) clips.loops[k] = t.loop(x);
 for (const [k, list] of Object.entries(fx.hits)) clips.hits[k] = list.map((x) => t.hit(x));
-t.save('effects', '96k');
+t.save('effects', '144k');
 for (const [id, p] of Object.entries(PLACES())) {
   t = new Tape();
   clips.places[id] = { bed: t.loop(p.bed), some: p.some.map((x) => t.hit(x)) };

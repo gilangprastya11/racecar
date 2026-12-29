@@ -16,5 +16,11 @@ export default defineConfig({
   root: 'client',
   base: './',
   plugins: [compress],
-  build: { outDir: '../dist', emptyOutDir: true, assetsDir: 'js', chunkSizeWarningLimit: 1500 },
+  build: {
+    outDir: '../dist',
+    emptyOutDir: true,
+    assetsDir: 'js',
+    chunkSizeWarningLimit: 1500,
+    rollupOptions: { input: ['client/index.html', 'client/sounds.html'] },
+  },
 });

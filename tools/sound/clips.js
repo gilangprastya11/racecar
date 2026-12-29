@@ -7,8 +7,8 @@ const even = (name, long, { from = 0, to, fade = 0.5, want = 0.14, ...filter } =
     s = Math.round(steady(x, long + fade, from, to) * SR);
   return level(loop(x.slice(s, s + Math.round((long + fade) * SR)), Math.round(fade * SR)), want);
 };
-/** One sound, from where it begins between a and b. snap: from its strongest moment there, so that it strikes at once. */
-const hit = (name, a, b, long, { pre = 0.004, want = 0.2, snap = false, ...filter } = {}) => {
+/** One sound, from where it begins between a and b. snap: from its strongest moment there, so that it strikes at once. dense: how loud its first moment becomes, 0 to 1; what is too quiet for that is pressed together. */
+const hit = (name, a, b, long, { pre = 0.004, want = 0.2, snap = false, dense = 0, ...filter } = {}) => {
   const x = load(name, filter),
     w = Math.round(0.004 * SR);
   let peak = 0,
@@ -20,7 +20,12 @@ const hit = (name, a, b, long, { pre = 0.004, want = 0.2, snap = false, ...filte
     out = Math.round(y.length * 0.3);
   for (let i = 0; i < out; i++) y[y.length - 1 - i] *= Math.sin(((i / out) * Math.PI) / 2);
   for (let i = 0; i < 60; i++) y[i] *= i / 60;
-  return level(y, want);
+  if (!dense) return level(y, want);
+  const most = y.reduce((a, v) => Math.max(a, Math.abs(v)), 0),
+    press = (d) => y.map((v) => (Math.tanh((v / most) * d) / Math.tanh(d)) * 0.92);
+  let d = 1;
+  while (d < 14 && rms(press(d), 0, Math.round(0.12 * SR)) < dense) d *= 1.15;
+  return press(d);
 };
 
 /** A loop out of several strokes [from, to], each running into the next. */
@@ -48,17 +53,23 @@ export const EFFECTS = () => ({
     dirt: even('dirt', 1.3, { hp: 90, from: 0.5, to: 5, fade: 0.4 }),
     wet: even('wetRoad', 4, { hp: 350, from: 6, to: 13, fade: 0.8 }),
     roll: even('cart', 1.7, { hp: 70, from: 33.6, to: 37, fade: 0.4 }), // small wheels on a hard, hollow track
-    scrape: strokes('scrapes', [[6.05, 6.95], [9, 9.6], [13.6, 14.4], [16.05, 16.9], [19, 19.5], [11.2, 11.9]], 0.16, { hp: 120, lp: 9000 }),
+    grind: strokes('metalOnConcrete', [[3.55, 4.45], [8.05, 8.65], [4.8, 5.3], [9.35, 9.9], [6.75, 7.3], [10.85, 11.4], [12.2, 12.65]], 0.17, { hp: 90, lp: 11000 }),
+    groan: even('railScrape', 2.4, { from: 0.4, to: 3.5, fade: 0.5 }),
+    mush: even('dirt', 1.3, { hp: 60, lp: 5000, from: 0.5, to: 5, fade: 0.4 }),
     rush: even('windNoise', 5, { from: 10, to: 60, fade: 1 }),
   },
   hits: {
-    thump: [hit('hood', 15.4, 15.7, 0.35, { lp: 420, want: 0.3 }), hit('hood', 19.3, 19.55, 0.3, { lp: 420, want: 0.3 }), hit('hood', 9.6, 9.9, 0.35, { lp: 420, want: 0.3 })],
-    car: [hit('bump', 0.05, 0.4, 1.1), hit('fourCrashes', 0.45, 0.9, 1.5), hit('fourCrashes', 5.6, 5.9, 1.7), hit('glassCrash', 0, 0.3, 1.8)],
-    wall: [hit('bigCrash', 0.6, 1, 1.2, { snap: true }), hit('fourCrashes', 12.6, 13, 1.3, { snap: true }), hit('sweetener', 0.4, 0.8, 0.9), hit('crashHeavy', 0.3, 0.8, 1.5, { snap: true })],
-    dent: [hit('hood', 12.2, 12.5, 0.4), hit('hood', 16.25, 16.55, 0.45), hit('hood', 7.95, 8.2, 0.4), hit('bump', 0.9, 1.1, 0.4)],
-    graze: [hit('swipe', 0, 0.2, 0.36), hit('swipe', 1.1, 1.35, 0.36), hit('swipe', 1.48, 1.65, 0.4)],
-    bits: [hit('crunch', 3.35, 3.6, 0.95, { hp: 500, want: 0.14 }), hit('crunch', 4.5, 4.75, 0.9, { hp: 500, want: 0.14 }), hit('crunch', 6.88, 7.1, 0.6, { hp: 500, want: 0.14 })],
-    brick: [hit('bricks', 0, 0.3, 0.4), hit('bricks', 0.85, 1.1, 0.35), hit('bricks', 2.2, 2.45, 0.3), hit('bricks', 3.3, 3.4, 0.25), hit('bricks', 3.75, 3.9, 0.22)],
+    // every crash: the weight, the body of the car (a knock or a crunch), what it hit, and what falls off
+    thump: [hit('thud', 0.15, 0.3, 0.32, { lp: 500, dense: 0.42 }), hit('rockSmash', 4.15, 4.35, 0.35, { lp: 240, dense: 0.42 }), hit('bangs', 7.9, 8.1, 0.35, { lp: 280, dense: 0.42 })],
+    knock: [hit('doorHit', 0.05, 0.2, 0.28, { dense: 0.32 }), hit('hoodHit', 0.2, 0.4, 0.42, { dense: 0.32 }), hit('bangs', 1.4, 1.6, 0.42, { dense: 0.32 }), hit('bangs', 4.85, 5.05, 0.4, { dense: 0.32 })],
+    crunch: [hit('crashA', 0.36, 0.5, 1.4, { dense: 0.34 }), hit('crashGlass', 0, 0.1, 1.1, { dense: 0.34 }), hit('crashOut', 3.6, 3.8, 1.2, { dense: 0.34 }), hit('crashB', 0, 0.12, 0.9, { dense: 0.34 }), hit('crashShort', 0, 0.05, 0.55, { dense: 0.34 })],
+    car: [hit('lightCrash', 0.46, 0.62, 1.1, { dense: 0.3 }), hit('steelHit', 0.03, 0.12, 0.6, { dense: 0.3 }), hit('lightCrash', 4.42, 4.6, 0.6, { dense: 0.3 }), hit('metalHit', 0.15, 0.25, 0.5, { dense: 0.3 })],
+    concrete: [hit('rockSmash', 0.33, 0.45, 0.6, { dense: 0.34 }), hit('rockSmash', 2.62, 2.75, 0.6, { dense: 0.34 }), hit('rockSmash', 6.65, 6.8, 0.7, { dense: 0.34 }), hit('rubble', 0, 0.12, 1.2, { dense: 0.34 })],
+    stone: [hit('stones', 7.83, 7.95, 0.35, { dense: 0.26 }), hit('stones', 9.48, 9.62, 0.35, { dense: 0.26 }), hit('stones', 13.07, 13.2, 0.35, { dense: 0.26 }), hit('rockSmash', 6.65, 6.8, 0.6, { hp: 90, dense: 0.26 })],
+    rail: [hit('steelHit', 0.03, 0.12, 1.2, { dense: 0.3 }), hit('metalHit', 0.15, 0.25, 0.9, { dense: 0.3 }), hit('lightCrash', 0.46, 0.62, 1.5, { dense: 0.3 }), hit('bangs', 13.8, 13.95, 0.6, { dense: 0.3 })],
+    snow: [hit('snowA', 0, 0.05, 0.5, { dense: 0.24 }), hit('snowB', 0, 0.1, 0.7, { dense: 0.24 }), hit('snowC', 0, 0.1, 0.7, { dense: 0.24 })],
+    plastic: [hit('toyCrash', 0, 0.05, 0.2, { dense: 0.26 }), hit('plasticDrop', 0.5, 0.6, 0.35, { dense: 0.26 }), hit('plasticFall', 0.17, 0.27, 0.4, { dense: 0.26 }), hit('bricks', 2.2, 2.45, 0.3, { dense: 0.26 }), hit('bricks', 0.85, 1.1, 0.35, { dense: 0.26 })],
+    bits: [hit('headlight', 10.14, 10.25, 0.9), hit('scrapMetal', 2.5, 2.6, 0.9, { want: 0.14 }), hit('scrapMetal', 4.75, 4.85, 1, { want: 0.14 }), hit('crashGlass', 0.85, 0.95, 1)],
     pop: [hit('blowout', 0, 0.6, 0.28, { lp: 2600 }), hit('blowout', 2.4, 3.2, 0.24, { lp: 2600 })],
     gear: [hit('gear', 5.3, 6.3, 0.22, { hp: 200 }), hit('gear', 9.2, 10, 0.22, { hp: 200 }), hit('gear', 11.3, 12, 0.22, { hp: 200 })],
     count: [hit('horn', 7.6, 8, 0.2)],

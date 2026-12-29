@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { click, kit, pause, racing } from './kit.js';
 
 const k = await kit();
-const run = async (arena, plastic) => {
+const run = async (arena, made) => {
   const page = await k.device('pc', { name: 'Kim', arena, car: 'strada', feel: '2' });
   await click(page, 'Race alone');
   await click(page, 'Start the race');
@@ -35,7 +35,12 @@ const run = async (arena, plastic) => {
     await page.evaluate(job, arg);
     for (let i = 0; i < 8; i++) {
       await pause(60);
-      scrape = Math.max(scrape, await page.evaluate(() => window.__game.T.play.sound.tyres.scrape.g.value));
+      scrape = Math.max(
+        scrape,
+        await page.evaluate(() =>
+          Math.max(...['grind', 'groan', 'mush'].map((k) => window.__game.T.play.sound.tyres[k].g.value)),
+        ),
+      );
     }
     const r = await page.evaluate(() => ({ kinds: window.__heard, hits: window.__hits }));
     console.log(arena, what, r.kinds.join(' ') || '-', `contacts ${r.hits}, scrape ${scrape.toFixed(2)}`);
@@ -51,12 +56,15 @@ const run = async (arena, plastic) => {
     b.vz -= Math.sin(p.yaw) * out;
   };
   const hard = await hear('hard into the barrier', aside, [20, 14, 1.6, 0]);
-  assert.ok(hard.kinds.includes('thump') && hard.kinds.includes('wall'), 'a crash');
-  assert.equal(hard.kinds.includes('brick'), plastic, 'plastic only on plastic');
-  assert.ok(hard.kinds.filter((x) => x === 'wall').length === 1, 'one crash, not a row of them');
+  assert.ok(
+    ['thump', 'crunch', made].every((x) => hard.kinds.includes(x)),
+    'the car and what it hit',
+  );
+  assert.ok(!hard.kinds.includes('car'));
+  assert.ok(hard.kinds.filter((x) => x === made).length === 1, 'one crash, not a row of them');
   await pause(900);
   const soft = await hear('along the barrier', aside, [40, 0, 1.3, 0.09]);
-  assert.ok(!soft.kinds.includes('wall') && soft.kinds.includes('graze'), 'a graze');
+  assert.ok(soft.kinds.includes('knock') && soft.kinds.includes(made) && !soft.kinds.includes('bits'), 'a knock');
   await pause(900);
   const car = await hear('into a car', () => {
     const { own, rivals } = window.__game.T.play,
@@ -67,9 +75,19 @@ const run = async (arena, plastic) => {
     b.vx = p.vx + Math.sin(p.yaw) * 14;
     b.vz = p.vz + Math.cos(p.yaw) * 14;
   });
-  assert.ok(car.kinds.includes('car') && !car.kinds.includes('wall'), 'metal on metal');
+  assert.ok(car.kinds.includes('car') && !car.kinds.includes(made), 'metal on metal');
   assert.ok(Math.max(hard.scrape, soft.scrape) > 0.02, 'rubbing is heard');
   await page.context().close();
 };
-await Promise.all([run('lounge', true), run('cliffs', false)]);
+for (const pair of [
+  [
+    ['lounge', 'plastic'],
+    ['alps', 'snow'],
+  ],
+  [
+    ['touge', 'rail'],
+    ['neon', 'concrete'],
+  ],
+])
+  await Promise.all(pair.map((x) => run(...x)));
 await k.close();

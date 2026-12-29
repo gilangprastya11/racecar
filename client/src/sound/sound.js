@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { clamp } from '../../../shared/maths.js';
 import { prefs } from '../app/state.js';
 import { Bank, clips } from './bank.js';
-import { CrashSound } from './crash-sound.js';
+import { BARRIERS, CrashSound } from './crash-sound.js';
 import { EngineSound } from './engine-sound.js';
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -31,14 +31,25 @@ class Sound {
       limit.ratio.value = 6;
       limit.attack.value = 0.004;
       limit.release.value = 0.18;
-      this.master.connect(limit).connect(this.ctx.destination);
+      this.world = this.ctx.createGain(); // becomes quieter for a moment in a crash
+      this.master.connect(this.world).connect(limit).connect(this.ctx.destination);
+      // a crash has a way out of its own: the limit above would take away the bang
+      this.bang = this.ctx.createGain();
+      this.bang.gain.value = Number(prefs.volume);
+      const edge = this.ctx.createDynamicsCompressor();
+      edge.threshold.value = -4;
+      edge.knee.value = 3;
+      edge.ratio.value = 20;
+      edge.attack.value = 0.001;
+      edge.release.value = 0.09;
+      this.bang.connect(edge).connect(this.ctx.destination);
       this.bank.load('engines');
       this.bank.load('effects').then((b) => (this.fx = b));
     }
     if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
   }
   volume(v) {
-    this.master?.gain.setTargetAtTime(v, this.ctx.currentTime, 0.02);
+    for (const out of [this.master, this.bang]) out?.gain.setTargetAtTime(v, this.ctx.currentTime, 0.02);
   }
   /** The race stands still. */
   hold(on) {
@@ -97,14 +108,16 @@ class Sound {
     for (const s of this.beds ?? []) s.stop();
     this.beds = [];
   }
-  _hit(clip, { gain = 1, rate = 1, pan = 0, wait = 0, buffer = this.fx } = {}) {
+  _hit(clip, { gain = 1, rate = 1, pan = 0, wait = 0, crash = false, buffer = this.fx } = {}) {
     if (!this.ctx || !buffer || !clip) return;
     const s = this.bank.hit(buffer, clip, rate, wait),
       g = this.ctx.createGain(),
       p = this.ctx.createStereoPanner();
     g.gain.value = gain;
     p.pan.value = pan;
-    s.connect(g).connect(p).connect(this.master);
+    s.connect(g)
+      .connect(p)
+      .connect(crash ? this.bang : this.master);
     s.onended = () => p.disconnect();
   }
   /** cars: [{ id, car, pose, own }]. */
@@ -136,7 +149,7 @@ class Sound {
       }
     if (own) {
       this._tyres(own);
-      this.crashes.update(dt, Math.hypot(own.vx, own.vz) / 85, this.tyres.scrape, this.plastic);
+      this.crashes.update(dt, Math.hypot(own.vx, own.vz) / 85, this.tyres);
     }
     this._nature(dt);
   }
@@ -188,10 +201,18 @@ class Sound {
   }
   /** v: how hard, in metres a second. what: 'car' or 'wall'. side: -1 left to 1 right. */
   crash(v, what, side) {
-    if (this.ready) this.crashes.hit(v, { what, side, plastic: this.plastic });
+    if (this.ready) this.crashes.hit(v, { what: what === 'car' ? 'car' : BARRIERS[this.arena], side });
   }
-  scrape() {
-    this.crashes.scrape();
+  scrape(what) {
+    this.crashes.scrape(what === 'car' ? 'car' : BARRIERS[this.arena]);
+  }
+  /** Engine and wind step back while something crashes. k: 0 to 1, how hard. */
+  duck(k) {
+    const { gain } = this.world,
+      now = this.ctx.currentTime;
+    gain.cancelScheduledValues(now);
+    gain.setTargetAtTime(1 - 0.65 * k, now, 0.006);
+    gain.setTargetAtTime(1, now + 0.12 + 0.2 * k, 0.16);
   }
   beep(go) {
     this._hit(clips.hits[go ? 'go' : 'count'][0], { gain: 0.55, rate: go ? 1.5 : 1 });

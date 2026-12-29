@@ -271,7 +271,7 @@ export class Play {
       this.sound.crash(hard, own.bumpOn, own.bumpSide);
     } else if (quick > 10) {
       view.sparks(own.bumpAt, Math.random() < dt * 60 ? Math.ceil(quick / 14) : 0);
-      this.sound.scrape();
+      this.sound.scrape(own.bumpOn);
     }
   }
   _camera(dt, t, p) {
