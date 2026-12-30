@@ -1,4 +1,5 @@
 // Pictures of arenas into shots/: node tools/world-photo.js neon,alps 40,700 [quality=low] [size=932x430] [name=x] [side=..] [up=..] [back=..]
+// places can be 'crowd': before every group of people beside the road.
 // Or from one place to another, several with a semicolon: node tools/world-photo.js lounge - gaze='20,5,-60>50,8,-55'
 import { mkdirSync } from 'node:fs';
 import { createServer } from 'vite';
@@ -26,7 +27,7 @@ async function visit(arena) {
       await page.screenshot({ path: `shots/${o.name ?? arena}-g${i}.jpg`, quality: 90, type: 'jpeg' });
     }
   else
-    for (const s of places.split(',')) {
+    for (const s of places === 'crowd' ? await page.evaluate(() => window.world.people.filter((k) => Math.min(k.s, window.world.track.length - k.s) > 60).map((k) => Math.round(k.s - 16))) : places.split(',')) {
       const info = await page.evaluate(([s, v]) => window.shoot(s, v), [Number(s), view]);
       await page.screenshot({ path: `shots/${o.name ?? arena}-${s}.jpg`, quality: 88, type: 'jpeg' });
       console.log(arena, s, JSON.stringify(info), 'ms per frame', o.pace ? await page.evaluate(() => window.pace()) : '-');

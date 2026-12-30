@@ -127,3 +127,17 @@ export const THINGS = {
   hammer: ['wooden_hammer_01', 1500],
   cat: ['concrete_cat_statue', 16000],
 };
+/** Loose things beside the road that a car can knock over, in their real size: [id, triangles, size of the pictures]. */
+export const LOOSE = {
+  wetsign: ['WetFloorSign_01', 500, 512],
+  bin: ['metal_trash_can', 1400, 512],
+  trashbag: ['trashbag', 700, 512],
+  drum: ['Barrel_01', 700, 512],
+  keg: ['Barrel_02', 700, 512],
+  cask: ['wine_barrel_01', 900, 512],
+  crate: ['wooden_crate_01', 700, 512],
+  tyre: ['old_tyre', 900, 512],
+  menu: ['standing_chalkboard_01', 500, 512],
+  basket: ['plastic_crate_02', 1500, 512],
+  cafe: ['outdoor_table_chair_set_01', 2600, 512],
+};

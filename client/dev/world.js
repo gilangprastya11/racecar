@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import '@fontsource-variable/saira/wdth-italic.css';
 import { CARS, CAR_IDS } from '../../shared/cars.js';
 import { Stage } from '../src/render/stage.js';
+import { Loose } from '../src/world/loose/loose.js';
 import { World } from '../src/world/world.js';
 import { CarModel, loadCar } from '../src/cars/model.js';
 
@@ -26,6 +27,17 @@ const cars = await Promise.all(
   }),
 );
 void CARS;
+const loose = new Loose(world, { bits: { burst() {} }, puffs: { add() {} } });
+world.onUpdate((dt) => loose.update(dt, [], stage.camera));
+/** One of every kind of loose thing: { kind: [eye, to] }. */
+window.kinds = () => {
+  const out = {};
+  for (const o of loose.items) {
+    const p = world.track.place(o.s - 4.5, o.lat - Math.sign(o.lat) * 2.2, 1.5);
+    out[o.kind.id + o.look] ??= [[p.x, p.y, p.z], o.body.at.toArray()];
+  }
+  return out;
+};
 stage.show(world);
 const own = { at: new THREE.Vector3(), hide: [cars[0]] };
 if (stage.probe) cars[0].materials.paint.envMap = stage.probe.target.texture;

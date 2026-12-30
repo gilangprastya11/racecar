@@ -8,7 +8,7 @@ import { solid } from './things.js';
 const BRIGHT = ['#d8382c', '#f0a81c', '#2b72c4', '#3c9a4c', '#e8702a', '#7d4fb0'];
 
 /** Letters in a picture of 4 x 4 tiles, for the faces of the blocks. */
-function letters() {
+export function letters() {
   const c = document.createElement('canvas');
   c.width = c.height = 1024;
   const g = c.getContext('2d');
@@ -32,30 +32,34 @@ function letters() {
   t.anisotropy = 8;
   return t;
 }
+/** A block that stands on the ground, with other letters for every k. */
+export function blockShape(k, size) {
+  const g = new RoundedBoxGeometry(size, size, size, 3, size * 0.07).translate(0, size / 2, 0),
+    n = g.attributes.normal,
+    at = g.attributes.position,
+    uv = g.attributes.uv;
+  for (let i = 0; i < uv.count; i++) {
+    const a = [Math.abs(n.getX(i)), Math.abs(n.getY(i)), Math.abs(n.getZ(i))],
+      axis = a.indexOf(Math.max(...a)),
+      x = at.getX(i) / size + 0.5,
+      y = at.getY(i) / size,
+      z = at.getZ(i) / size + 0.5,
+      sign = [n.getX(i), n.getY(i), n.getZ(i)][axis] > 0;
+    const [u, v] = axis === 0 ? [sign ? 1 - z : z, y] : axis === 1 ? [x, sign ? 1 - z : z] : [sign ? x : 1 - x, y],
+      tile = (k * 5 + axis * 3 + (sign ? 1 : 0)) % 16;
+    uv.setXY(
+      i,
+      ((tile % 4) + Math.min(0.995, Math.max(0.005, u))) / 4,
+      1 - (Math.floor(tile / 4) + 1 - Math.min(0.995, Math.max(0.005, v))) / 4,
+    );
+  }
+  return g;
+}
 /** list: [{ x, y, z, turn }]. y: height of the underside. */
 export function alphabetBlocks(world, list, size = 1.35) {
   const map = letters();
   list.forEach((p, k) => {
-    const g = new RoundedBoxGeometry(size, size, size, 3, size * 0.07).translate(0, size / 2, 0),
-      n = g.attributes.normal,
-      at = g.attributes.position,
-      uv = g.attributes.uv;
-    for (let i = 0; i < uv.count; i++) {
-      const a = [Math.abs(n.getX(i)), Math.abs(n.getY(i)), Math.abs(n.getZ(i))],
-        axis = a.indexOf(Math.max(...a)),
-        x = at.getX(i) / size + 0.5,
-        y = at.getY(i) / size,
-        z = at.getZ(i) / size + 0.5,
-        sign = [n.getX(i), n.getY(i), n.getZ(i)][axis] > 0;
-      const [u, v] = axis === 0 ? [sign ? 1 - z : z, y] : axis === 1 ? [x, sign ? 1 - z : z] : [sign ? x : 1 - x, y],
-        tile = (k * 5 + axis * 3 + (sign ? 1 : 0)) % 16;
-      uv.setXY(
-        i,
-        ((tile % 4) + Math.min(0.995, Math.max(0.005, u))) / 4,
-        1 - (Math.floor(tile / 4) + 1 - Math.min(0.995, Math.max(0.005, v))) / 4,
-      );
-    }
-    solid(world, g, new THREE.MeshStandardMaterial({ map, roughness: 0.55 }), {
+    solid(world, blockShape(k, size), new THREE.MeshStandardMaterial({ map, roughness: 0.55 }), {
       at: [p.x, p.y ?? 0, p.z],
       turn: p.turn ?? 0,
       name: 'block',

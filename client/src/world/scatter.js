@@ -1,6 +1,9 @@
 // Picks places for plants and rocks: never on the road, never on walls.
 import { hills } from '../../../shared/maths.js';
 
+/** Not where people stand. */
+const free = (world, list) => list.filter((p) => !world.kept.some((k) => Math.hypot(k.x - p.x, k.z - p.z) < k.r));
+
 /** Random places all over the land. dense: how full (0 to 1) at { x, z, d, slope }. */
 export function overLand(world, many, { from = 8, to = 1e9, slope = 0.8, dense = () => 1, reach = 0 } = {}) {
   const { land, rand } = world,
@@ -20,7 +23,7 @@ export function overLand(world, many, { from = 8, to = 1e9, slope = 0.8, dense =
       continue;
     out.push({ x, z, y: land.height(x, z), d, turn: rand() * 6.283, kind: Math.floor(rand() * 8), tone: rand() });
   }
-  return out;
+  return free(world, out);
 }
 /** Random places along the road, close to it, where you look most. */
 export function alongRoad(world, many, { from = 4, to = 30, slope = 0.9, side = 0, dense = () => 1 } = {}) {
@@ -46,5 +49,5 @@ export function alongRoad(world, many, { from = 4, to = 30, slope = 0.9, side = 
       tone: rand(),
     });
   }
-  return out;
+  return free(world, out);
 }

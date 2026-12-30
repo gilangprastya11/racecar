@@ -4,12 +4,17 @@ import { ARENAS } from '../../../shared/arenas.js';
 import { random } from '../../../shared/maths.js';
 import { buildTrack } from '../../../shared/track.js';
 import { setAir } from '../render/fog.js';
+import { featherFlags } from './crowd/banners.js';
+import { makeCrowd } from './crowd/crowd.js';
+import { crowdPlaces } from './crowd/places.js';
 import { Beams } from '../render/beams.js';
 import { Mirror } from '../render/mirror.js';
 import { Sky } from '../render/sky.js';
 import { groundReady } from './ground-textures.js';
 import { Floor, Land } from './land.js';
 import { makeGantry } from './gantry.js';
+import { loadLoose } from './loose/loose.js';
+import { makeTrap } from './trap.js';
 import { plantTextures } from './plants.js';
 import { makeRoad } from './road.js';
 import { makeTerrain } from './terrain.js';
@@ -94,6 +99,8 @@ export class World {
     await breathe();
     // a room has a floor instead of hills
     this.land = place.room ? new Floor(this.track) : new Land(this.track, (p) => shape(p, this));
+    this.people = crowdPlaces(this.track, this.land, { groups: this.quality.id === 'low' ? 6 : 10 });
+    this.kept = [...this.people]; // no trees there
     say(0.3);
     await breathe();
     // on a phone only the flat city can pay for real reflections
@@ -104,6 +111,8 @@ export class World {
       if (this.mirror) this.mirror.hide = [...this.unseen];
     } else await this._outside(place, say);
     (place.gate ?? makeGantry)(this);
+    this.trap = makeTrap(this);
+    [this.loose, this.crowd] = await Promise.all([loadLoose(this), makeCrowd(this, this.people)]);
     say(0.75);
     await Promise.all([groundReady(), this.sky.ready(), ...plantTextures().map(loaded)]);
     say(0.9);
@@ -131,6 +140,8 @@ export class World {
     this.onFree(land.userData.free);
     say(0.55);
     await breathe();
+    const { back, front } = look.gantry ?? {};
+    if (!this.track.arena.toy) featherFlags(this, [back ?? '#c8261d', front ?? '#ffffff']);
     await place.build(this);
     if (this.mirror) this.mirror.hide = [road, ...this.unseen];
   }

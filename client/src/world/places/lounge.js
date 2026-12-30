@@ -9,6 +9,7 @@ import { floorShade, makeFloor, makeRoom, viewOutside } from '../toy/room.js';
 import { skin } from '../toy/skin.js';
 import { solid, things } from '../toy/things.js';
 import { alphabetBlocks, ball, bookPile, crayons, showLoop } from '../toy/toys.js';
+import { posters } from '../toy/workshop.js';
 import { makeWeather } from '../weather.js';
 
 export const room = true;
@@ -195,6 +196,14 @@ export async function build(world) {
       [0, 1, 2, 3].map((kind) => ({ x: 143, y: 21.8, z: -4, turn: 0.4, kind })),
     ),
     makeCat(world, { at: [42, 0, -65], turn: -2.1, size: 1.05 }),
+  ]);
+  const wallE = SIZE.w / 2 - 0.3;
+  posters(world, [
+    { at: [wallE, 52, -92], turn: -Math.PI / 2, kind: 3, size: 28 },
+    { at: [wallE, 50, 88], turn: -Math.PI / 2, kind: 0, size: 26 },
+    { at: [-wallE, 54, -8], turn: Math.PI / 2, kind: 1, size: 27 },
+    { at: [-wallE, 51, -48], turn: Math.PI / 2, kind: 2, size: 24 },
+    { at: [-wallE, 53, -84], turn: Math.PI / 2, kind: 0, size: 26 },
   ]);
   alphabetBlocks(
     world,

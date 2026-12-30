@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { hills, lerp, smooth } from '../../../../shared/maths.js';
 import { cornerBoards, stoneWall } from '../barriers.js';
+import { makeParasols } from '../parasols.js';
 import { makeVillage } from '../village.js';
 import { makeGrass } from '../grass.js';
 import { makePlants } from '../plants.js';
@@ -72,6 +73,7 @@ export async function build(world) {
   stoneWall(world, { tint: [3.1, 3.0, 2.8] });
   cornerBoards(world, { back: '#ffffff', front: '#d3222a' });
   makeSea(world, { level: 0 });
+  makeParasols(world, 16); // before the plants, which keep away from them
   const trees = [
     ...overLand(world, 3600 * k, {
       from: 9,
