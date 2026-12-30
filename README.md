@@ -57,15 +57,20 @@ Open http://localhost:3000.
 | Handbrake | Space | A | curved arrow |
 | Camera | C | Y | camera button |
 | Back on the road | R | X | round arrow |
+| Go back in time (racing alone) | hold T | hold D-pad down | hold the two arrows |
 | Look back | Q | left bumper | |
 | Horn | H | B | |
 | Menu | Esc | Start | menu button |
 
 To drift, steer into a corner, pull the handbrake for a moment and keep the gas down: the car slides round the bend. Steer more or less to change the angle, and let go of the steering to straighten. Driving close behind another car makes you faster.
 
+**Skills** give points: drift, drive clean, stay close behind somebody, pass them, jump, or smash what stands beside the road. Skills in a row multiply each other; a hard crash loses the points that are still open. Points raise your level. Your best laps, speed-trap speeds and level stay on your device, and in a race alone a ghost shows your best lap.
+
+**Take a photo** is in the menu when you race alone: the race stands still, you move the camera, choose a look and save the picture.
+
 **Help for the driver** is in the menu, also during a race, each kind by itself. *Steering help* keeps the car steady (*Easy* also follows the road and always brakes, for small children; *Little* leaves most of it to you). *Brake for corners* is automatic until you choose to do it yourself; a red light at the speed shows when the car brakes for you. The *driving line* on the road is blue where your speed is fine, yellow where it is quick, and red where you must brake.
 
-Music plays outside the race; it starts with your first press, and the buttons at the top right skip a track or turn it off. Settings also has the volume of both, picture quality, less camera motion, a gas pedal for phones, and arrow buttons for steering.
+Music plays outside the race; it starts with your first press, and the buttons at the top right skip a track or turn it off. Settings also has the volume of both, picture quality, less camera motion, vibration, the ghost, a gas pedal for phones, and arrow buttons for steering.
 
 ## For developers
 
