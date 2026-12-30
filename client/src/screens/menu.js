@@ -18,6 +18,7 @@ const KEYS = [
   ['Camera', 'C'],
   ['Look back', 'Q'],
   ['Back on the road', 'R'],
+  ['Go back in time', 'Hold T (racing alone)'],
   ['Horn', 'H'],
 ];
 function rows() {
@@ -94,6 +95,8 @@ function rows() {
       prefs.calm = v;
       if (T.play) T.play.calm = T.play.cam.calm = !!v;
     }),
+    racing ? null : choice('Ghost of your best lap', onOff, prefs.ghost, (v) => (prefs.ghost = v)),
+    choice('Vibration', onOff, prefs.shake, (v) => (prefs.shake = v)),
     isTouch() && !racing
       ? choice(
           'Gas',
@@ -127,8 +130,8 @@ function rows() {
 }
 export const settings = () => dialog('Settings', rows());
 
-/** closed() is called when the race goes on. */
-export function raceMenu(closed) {
+/** closed() is called when the race goes on. photo(): opens photo mode, or null. */
+export function raceMenu(closed, photo) {
   let gone = false;
   const close = dialog(
     S.solo ? 'Paused' : 'Menu',
@@ -140,6 +143,13 @@ export function raceMenu(closed) {
         'div.two',
         null,
         btn('Drive on', () => close(), 'go'),
+        photo
+          ? btn('Take a photo', () => {
+              gone = true;
+              close();
+              photo();
+            })
+          : null,
         S.solo
           ? btn('Start again', () => {
               gone = true;

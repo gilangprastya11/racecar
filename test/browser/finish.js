@@ -148,6 +148,9 @@ async function together() {
   await ana.waitForFunction(() => window.__game.T.play.finished);
   await ana.waitForFunction(() => /Waiting for Ben/.test(document.querySelector('.note').textContent));
   assert.equal(await button(ana).count(), 0, 'no result while somebody is still driving');
+  // who is still driving sees how long there is
+  await ben.waitForFunction(() => /Race ends in\s*[0-9:.]+/.test(document.querySelector('#ui').innerText));
+  await ben.screenshot({ path: 'shots/finish-late.jpg', type: 'jpeg', quality: 82 });
   await ana.screenshot({ path: 'shots/finish-waiting.jpg', type: 'jpeg', quality: 82 });
   await toEnd(ben);
   await button(ben).waitFor();

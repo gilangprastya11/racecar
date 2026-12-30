@@ -1,6 +1,7 @@
 // Cameras: behind the car, further back, on the bonnet, and one that flies round the car.
 import * as THREE from 'three';
 import { clamp, ease, lerp, smooth, turn } from '../../../shared/maths.js';
+import { CameraFeel } from './camera-feel.js';
 
 const VIEWS = {
   chase: { back: 5.9, up: 1.95, look: 1.0, ahead: 5, fov: 60 },
@@ -19,10 +20,9 @@ export class ChaseCamera {
     this.eye = new THREE.Vector3();
     this.goal = new THREE.Vector3();
     this.fov = 60;
-    this.shake = 0;
+    this.feel = new CameraFeel();
     this.stretch = 0;
     this.push = 0;
-    this.t = 0;
     this.i = -1;
   }
   next() {
@@ -32,14 +32,14 @@ export class ChaseCamera {
   jump() {
     this.yaw = null;
   }
-  hit(v) {
-    if (!this.calm) this.shake = Math.min(1, this.shake + v * 0.07);
+  /** side: -1 left to 1 right, where the car was hit. */
+  hit(v, side) {
+    this.feel.hit(v, side);
   }
   /** p: pose of the car. top: its top speed in metres a second. */
   update(dt, p, { behind = false, top = 90, size = 4.5, seat = null } = {}) {
     const v = VIEWS[this.view],
       fast = clamp(Math.abs(p.speed) / top, 0, 1);
-    this.t += dt;
     // the camera looks where the car goes, not only where it points: you see into the corner while drifting
     const going = Math.hypot(p.vx, p.vz) > 6 && p.speed > 0 ? Math.atan2(p.vx, p.vz) : p.yaw;
     const want = v.fixed ? p.yaw : p.yaw + clamp(turn(p.yaw, going), -0.6, 0.6) * 0.55;
@@ -71,17 +71,11 @@ export class ChaseCamera {
       this.height + v.look - 0.45 + (v.fixed ? Math.tan(p.pitch) * v.ahead : 0),
       p.z + cos * v.ahead,
     );
-    this.shake = ease(this.shake, 0, 5, dt);
-    const rumble = this.calm
-      ? 0
-      : smooth(0.55, 1, fast) * 0.012 +
-        this.shake * 0.11 +
-        (p.wheels.some((w) => w.ground !== 'road') ? 0.02 * Math.min(1, fast * 3) : 0);
-    this.eye.x += Math.sin(this.t * 47) * rumble;
-    this.eye.y += Math.sin(this.t * 61 + 2) * rumble;
     this.camera.position.copy(this.eye);
     this.camera.lookAt(this.goal);
     if (v.fixed) this.camera.rotateZ(-p.roll * 0.5);
+    this.feel.update(dt, p, fast, v.fixed);
+    if (!this.calm) this.feel.apply(this.camera);
     // a boost pad opens the view for a moment
     this.push = p.boost ? 1 : ease(this.push, 0, 1.6, dt);
     this.fov = ease(this.fov, v.fov + (this.calm ? 4 : 17) * fast ** 1.4 + (this.calm ? 2 : 11) * this.push, 3, dt);
@@ -112,8 +106,7 @@ export class ChaseCamera {
     }
   }
   /** Round the car: before the start and after the finish. part: 0 to 1 blends into the chase camera. */
-  orbit(dt, p, angle, { far = 6.4, up = 1.5, part = 0 } = {}) {
-    this.t += dt;
+  orbit(dt, p, angle, { far = 6.4, up = 1.5, part = 0, fov = 48 } = {}) {
     const a = p.yaw + angle,
       eye = new THREE.Vector3(p.x + Math.sin(a) * far, p.y + up - 0.45, p.z + Math.cos(a) * far),
       goal = new THREE.Vector3(p.x, p.y + 0.2, p.z);
@@ -132,7 +125,7 @@ export class ChaseCamera {
     }
     this.camera.position.copy(eye);
     this.camera.lookAt(goal);
-    this.fov = lerp(48, 60, part);
+    this.fov = lerp(fov, 60, part);
     this._lens(this.fov);
   }
 }

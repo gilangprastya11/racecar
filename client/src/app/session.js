@@ -11,6 +11,7 @@ import { sound } from '../sound/sound.js';
 import { home } from '../screens/home.js';
 import { lobby } from '../screens/lobby.js';
 import { podium } from '../screens/podium.js';
+import { Photo } from '../play/photo.js';
 import { raceMenu } from '../screens/menu.js';
 
 const ERRORS = {
@@ -21,7 +22,8 @@ const ERRORS = {
 };
 let early = null, // messages that arrive while the race is loading
   controls = null,
-  round = 0;
+  round = 0,
+  photo = null; // photo mode, while it is open
 
 export const net = new Net((m) => {
   switch (m.k) {
@@ -99,18 +101,22 @@ async function enterRace(race) {
       brakes: !!prefs.brakes,
       lineShown: prefs.line,
       camera: prefs.camera,
+      solo: net.solo,
+      ghost: !!prefs.ghost,
     });
     if (mine !== round) return;
     controls.touch = null;
     controls.off = false;
     if (isTouch())
       play.hud.el.append(
-        play.own ? touchPad({ controls, autoGas: !!prefs.autoGas, buttons: !!prefs.arrows, act }) : watchPad(act),
+        play.own
+          ? touchPad({ controls, autoGas: !!prefs.autoGas, buttons: !!prefs.arrows, rewind: !!net.solo, act })
+          : watchPad(act),
       );
     document.body.classList.toggle('touch', isTouch());
     const waiting = early ?? [];
     early = null;
-    sound.start(race.arena);
+    sound.start(race.arena, T.stage.quality.id === 'low');
     for (const m of waiting) play.feed(m);
     net.send({ k: 'ready' });
   } catch (e) {
@@ -126,12 +132,13 @@ async function enterRace(race) {
 function hold(on) {
   if (!net.solo || !T.play) return;
   net.solo.paused = T.play.paused = on;
+  T.play.clock.hold(on);
   sound.hold(on);
 }
 /** Things you do with one key or button during a race. */
 function act(name) {
   const { play } = T;
-  if (!play || S.screen !== 'race') return;
+  if (!play || photo || S.screen !== 'race') return;
   if (name === 'camera') prefs.camera = play.cam.next();
   else if (name === 'skip') {
     if (!play.finish?.everybody) return;
@@ -142,10 +149,11 @@ function act(name) {
   else if (name === 'menu' && !$('dialog')) {
     controls.off = true;
     hold(true);
-    raceMenu(() => {
+    const on = () => {
       controls.off = S.screen !== 'race';
       hold(false);
-    });
+    };
+    raceMenu(on, play.own && net.solo ? () => (photo = new Photo(play, () => ((photo = null), on()))) : null);
   }
 }
 function route() {
@@ -173,6 +181,7 @@ function route() {
 export function quit() {
   round++;
   early = null;
+  photo?.close();
   net.leave();
   loading(null);
   $('dialog')?.close();

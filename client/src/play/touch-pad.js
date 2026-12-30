@@ -18,12 +18,17 @@ export const watchPad = (act) =>
     ),
   );
 
-/** o: { controls, autoGas, buttons (arrows instead of sliding), act }. Returns the element. */
-export function touchPad({ controls, autoGas, buttons, act }) {
-  const t = (controls.touch = { steer: 0, gas: autoGas ? 1 : 0, brake: 0, hand: 0, behind: false });
+/** o: { controls, autoGas, buttons (arrows instead of sliding), rewind (whether time can be turned back), act }. Returns the element. */
+export function touchPad({ controls, autoGas, buttons, rewind, act }) {
+  const t = (controls.touch = { steer: 0, gas: autoGas ? 1 : 0, brake: 0, hand: 0, behind: false, back: false });
   const hold = (name, label, icon, set) => {
     const on = new Set(),
-      b = h('button.pedal', { type: 'button', class: name, 'aria-label': label, html: icon });
+      b = h(name === 'back' ? 'button.small-key' : 'button.pedal', {
+        type: 'button',
+        class: name,
+        'aria-label': label,
+        html: icon,
+      });
     const change = () => {
       set(on.size > 0);
       b.classList.toggle('held', on.size > 0);
@@ -109,6 +114,7 @@ export function touchPad({ controls, autoGas, buttons, act }) {
       null,
       small(act, 'camera', 'Change camera', icons.camera),
       small(act, 'reset', 'Back on the road', icons.reset),
+      rewind ? hold('back', 'Hold to go back in time', icons.rewind, (v) => (t.back = v)) : null,
     ),
   );
 }

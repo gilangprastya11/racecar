@@ -1,0 +1,96 @@
+/* Photo mode: the picture is free, everything you need is in one bar at the bottom. */
+.photo .hud {
+  display: none;
+}
+.photo-page {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+}
+.photo-pad {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+}
+.photo-pad:active {
+  cursor: grabbing;
+}
+.photo-bar {
+  position: absolute;
+  right: var(--right);
+  bottom: var(--bottom);
+  left: var(--left);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px 28px;
+  align-items: end;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 14px 18px;
+  background: var(--plate);
+}
+.photo-bar .row {
+  grid-column: 1 / -1;
+  padding: 0;
+  border: 0;
+}
+.photo-bar .choice {
+  flex-wrap: wrap;
+}
+.photo-sliders {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 24px;
+}
+.photo-sliders label {
+  display: grid;
+  gap: 2px;
+}
+.photo-sliders span {
+  color: var(--soft);
+  font-size: 15px;
+}
+.photo-sliders input {
+  width: 100%;
+}
+.photo-bar .two {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 10px;
+  margin: 0;
+}
+.photo-help {
+  position: absolute;
+  top: var(--top);
+  left: var(--left);
+  margin: 0;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.7);
+  pointer-events: none;
+}
+.photo-bar .two .btn {
+  padding-inline: 8px;
+  white-space: nowrap;
+  flex: 0 1 150px;
+}
+@media (max-width: 760px) {
+  .photo-bar {
+    grid-template-columns: 1fr;
+  }
+  .photo-bar .two .btn {
+    flex: 1;
+  }
+}
+/* a phone on its side: the bar must not cover the car */
+@media (max-height: 480px) {
+  .photo-bar {
+    gap: 4px 18px;
+    padding: 8px 12px;
+  }
+  .photo-bar .row > span {
+    display: none;
+  }
+  .photo-help {
+    display: none;
+  }
+}

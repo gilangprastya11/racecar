@@ -1,0 +1,126 @@
+/* The name of the race over the pictures before the start. The display waits until they are over. */
+.race-title {
+  position: absolute;
+  left: var(--left);
+  bottom: calc(var(--bottom) + 4vh);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 14px;
+  max-width: 92vw;
+  opacity: 0;
+}
+.film .race-title {
+  animation: title 4.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.race-title b {
+  grid-column: 1 / -1;
+  font: italic 800 clamp(40px, 6.6vw, 104px) / 0.98 var(--wide);
+  font-stretch: 122%;
+}
+.race-title span {
+  font: 500 clamp(15px, 1.5vw, 21px) var(--wide);
+}
+.race-title span:last-child {
+  color: var(--amber);
+}
+@keyframes title {
+  0% {
+    opacity: 0;
+    transform: translateX(-5vw) skewX(-6deg);
+  }
+  14%,
+  86% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.hud :is(.top-left, .board, .map-box, .dial, .touchpad, .tags) {
+  transition: opacity 0.35s;
+}
+.film .hud :is(.top-left, .board, .map-box, .dial, .touchpad, .tags),
+.film .hud::before {
+  opacity: 0;
+}
+
+/* Skills: what you just did, what the chain is worth, and how long it waits for more. */
+.skills {
+  position: absolute;
+  top: 20.5%;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  width: max-content;
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.skills.on {
+  opacity: 1;
+}
+.skills b {
+  font: italic 750 clamp(19px, 1.9vw, 28px) / 1.15 var(--wide);
+  font-stretch: 112%;
+}
+.skills.hit b {
+  animation: skill 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes skill {
+  from {
+    transform: scale(1.45);
+    color: var(--amber);
+  }
+}
+.skills div {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.skills .sum {
+  font: 700 clamp(17px, 1.6vw, 23px) / 1.2 var(--wide);
+}
+.skills .times-by {
+  font: italic 800 clamp(20px, 2vw, 30px) / 1 var(--wide);
+  color: var(--amber);
+}
+.skills .wait {
+  width: 132px;
+  height: 3px;
+  margin-top: 5px;
+  background: rgb(8 9 12 / 0.5);
+}
+.skills .wait i {
+  width: 100%;
+  height: 100%;
+  transform-origin: left;
+  background: var(--amber);
+}
+.skills.safe :is(b, .sum) {
+  color: var(--amber);
+}
+.skills.lost :is(b, .sum) {
+  color: var(--bad);
+}
+.skills.safe .wait,
+.skills.lost .wait,
+.finished .skills {
+  visibility: hidden;
+}
+.times .end b {
+  color: var(--amber);
+}
+.times [hidden] {
+  display: none;
+}
+@media (orientation: portrait) {
+  .touch .skills {
+    top: max(36%, 292px);
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .skills {
+    top: 25%;
+  }
+}

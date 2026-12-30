@@ -49,7 +49,7 @@ const glow = (color, strength) =>
   });
 
 export class CarView {
-  /** o: { world, scene (the loaded file), paint, plate, own, simple, puffs, sparks, marks, surface } */
+  /** o: { world, scene (the loaded file), paint, plate, own, simple, puffs, sparks, bits, marks, surface } */
   constructor(id, o) {
     this.o = o;
     this.id = id;
@@ -211,6 +211,7 @@ export class CarView {
       return;
     }
     const wild = world.quality.smoke;
+    this._dirt(dt, p, quick);
     for (let i = 0; i < 4; i++) {
       const w = p.wheels[i],
         off = w.ground === 'verge',
@@ -224,6 +225,7 @@ export class CarView {
       );
       const kinds = [];
       if (off && quick > 4) kinds.push([surface.verge, Math.min(1, quick / 25)]);
+      if (off && quick > 9 && surface.bits) this._thrown(dt, p, foot, surface.bits, wild);
       else if (w.slide > 0.1) kinds.push([surface.slide, w.slide * Math.min(1, quick / 8)]);
       if (!off && i > 1 && surface.trail && quick > surface.trail.from)
         kinds.push([surface.trail, Math.min(1, (quick - surface.trail.from) / 40)]);
@@ -249,6 +251,47 @@ export class CarView {
         );
       }
     }
+  }
+  /** Stones, leaves or snow that a wheel throws up beside the road. */
+  _thrown(dt, p, foot, kind, wild) {
+    if (Math.random() > dt * 34 * wild * (this.o.own ? 1 : 0.4)) return;
+    const any = (v) => (Math.random() - 0.5) * v;
+    this.o.bits.add(
+      { x: foot.x + any(0.3), y: foot.y, z: foot.z + any(0.3) },
+      { x: p.vx * 0.42 + any(5), y: 1.2 + Math.random() * kind.up, z: p.vz * 0.42 + any(5) },
+      foot.y - 0.1,
+      { ...kind, color: kind.colors[Math.floor(Math.random() * kind.colors.length)], life: 1.4 + Math.random() * 1.4 },
+    );
+  }
+  /** Driving beside the road makes the car dirty, slowly. */
+  _dirt(dt, p, quick) {
+    const { surface } = this.o,
+      { most = 0.8, color } = surface.dirt ?? { most: 0 },
+      { value: d } = this.model.wear.dirt;
+    if (!most || quick < 4) return;
+    const off = p.wheels.filter((w) => w.ground === 'verge').length / 4;
+    d.set(...color, Math.min(most, d.w + dt * (off * 0.075 + (surface.trail ? 0.0035 : 0.0012))));
+  }
+  /** Scratches where something was hit. at: { x, z }, much: 0 to 1. */
+  scratch(at, much) {
+    const p = this.pose,
+      { value: m } = this.model.wear.marks;
+    if (!p) return;
+    const dx = at.x - p.x,
+      dz = at.z - p.z,
+      along = (dx * Math.sin(p.yaw) + dz * Math.cos(p.yaw)) / (this.spec.size[2] / 2),
+      aside = (dx * Math.cos(p.yaw) - dz * Math.sin(p.yaw)) / (this.spec.size[0] / 2),
+      side = Math.abs(aside) > Math.abs(along) ? (aside > 0 ? 'x' : 'y') : along > 0 ? 'z' : 'w';
+    m[side] = Math.min(1, m[side] + much);
+  }
+  /** For going back in time. */
+  get worn() {
+    const { dirt, marks } = this.model.wear;
+    return [dirt.value.w, ...marks.value.toArray()];
+  }
+  set worn([dirt, ...marks]) {
+    this.model.wear.dirt.value.w = dirt;
+    this.model.wear.marks.value.fromArray(marks);
   }
   /** Sparks where something was hit. at: { x, y, z }. many: how many. */
   sparks(at, many) {

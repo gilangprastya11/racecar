@@ -78,3 +78,15 @@ export function progress(v) {
   const i = $('.loading .bar i');
   if (i) i.style.transform = `scaleX(${v})`;
 }
+
+/** Your level and how far into the next one. from: where it was before the race. */
+export function levelBar(to, from = to) {
+  const share = (l) => (l.have / l.need).toFixed(3),
+    up = to.level > from.level;
+  return h(
+    'div.level',
+    { style: `--from:${up ? 0 : share(from)};--to:${share(to)}` },
+    h('span', null, up ? `Level ${to.level} reached` : `Level ${to.level}`),
+    h('i', { role: 'img', 'aria-label': `${to.have} of ${to.need} points to the next level` }),
+  );
+}

@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { CARS } from '../../../shared/cars.js';
 import { carMaterials } from './materials.js';
+import { newWear } from './wear.js';
 import { ROOT } from '../app/root.js';
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -41,7 +42,14 @@ export class CarModel extends THREE.Group {
   constructor(id, scene, { paint, simple = false, driver, plate } = {}) {
     super();
     this.spec = CARS[id];
-    this.materials = carMaterials({ paint, simple, driver, plate, caliper: LOOK[id].caliper });
+    this.materials = carMaterials({
+      paint,
+      simple,
+      driver,
+      plate,
+      caliper: LOOK[id].caliper,
+      wear: (this.wear = newWear()),
+    });
     this.materials.rim.color.set(LOOK[id].rim);
     this.body = new THREE.Group(); // leans on its springs
     this.add(this.body);

@@ -1,10 +1,11 @@
 // What every part of a car is made of. The names come from tools/cars.
 import * as THREE from 'three';
+import { newWear, wearing } from './wear.js';
 
 const std = (o) => new THREE.MeshStandardMaterial(o);
 
 /** Uses the shade that tools/cars/glb.js worked out for every corner. */
-function shaded(m, { flakes = false, pattern = '' } = {}) {
+function shaded(m, { flakes = false, pattern = '', wear = null } = {}) {
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec4 ao;\nvarying float vOpen;\nvarying vec3 vOwn;')
@@ -33,8 +34,9 @@ function shaded(m, { flakes = false, pattern = '' } = {}) {
         float near = clamp(1.0 - length(vViewPosition) / 9.0, 0.0, 1.0);
         normal = normalize(normal + (h - 0.5) * 0.05 * near);`,
       );
+    if (wear) wearing(s, wear);
   };
-  m.customProgramCacheKey = () => `car${flakes}${pattern.length}`;
+  m.customProgramCacheKey = () => `car${flakes}${pattern.length}${!!wear}`;
   return m;
 }
 const HEX = `
@@ -91,7 +93,14 @@ function plateText(name) {
 }
 
 /** A fresh set for one car, so that every car has its own colour and lamps. */
-export function carMaterials({ paint, caliper = '#d8a400', driver = '#e8e8e8', plate = '', simple = false }) {
+export function carMaterials({
+  paint,
+  caliper = '#d8a400',
+  driver = '#e8e8e8',
+  plate = '',
+  simple = false,
+  wear = newWear(),
+}) {
   const coat = simple
     ? std({ color: paint, roughness: 0.22, metalness: 0.25 })
     : new THREE.MeshPhysicalMaterial({
@@ -104,8 +113,8 @@ export function carMaterials({ paint, caliper = '#d8a400', driver = '#e8e8e8', p
   const glow = (color, strength) =>
     std({ color: '#111', emissive: color, emissiveIntensity: strength, roughness: 0.3 });
   const set = {
-    paint: shaded(coat, { flakes: !simple }),
-    trim: shaded(std({ color: '#0b0c0e', roughness: 0.3, metalness: 0.1 })),
+    paint: shaded(coat, { flakes: !simple, wear }),
+    trim: shaded(std({ color: '#0b0c0e', roughness: 0.3, metalness: 0.1 }), { wear }),
     black: shaded(std({ color: '#050506', roughness: 0.8 })),
     seam: shaded(std({ color: '#020202', roughness: 1 })),
     under: shaded(std({ color: '#0a0a0b', roughness: 0.92 })),

@@ -15,6 +15,7 @@ const KEYS = {
   ShiftLeft: 'hand',
   ShiftRight: 'hand',
   KeyQ: 'behind',
+  KeyT: 'back',
 };
 const ONCE = { KeyC: 'camera', KeyR: 'reset', KeyH: 'honk', Escape: 'menu', KeyP: 'menu' };
 const PAD_ONCE = { 0: 'skip', 3: 'camera', 2: 'reset', 1: 'honk', 9: 'menu' };
@@ -28,6 +29,7 @@ export class Controls {
     this.wheel = new KeyWheel();
     this.pressed = [];
     this.behind = false;
+    this.back = false; // time runs backwards while this is held (only alone)
     this.off = false; // while a window is open
     this._onDown = (e) => {
       if (
@@ -52,6 +54,7 @@ export class Controls {
   }
   _pad() {
     const p = [...(navigator.getGamepads?.() ?? [])].find((g) => g?.connected && g.mapping === 'standard');
+    this.pad = p ?? null; // for vibration
     if (!p) return null;
     const v = (i) => p.buttons[i]?.value ?? 0;
     for (const [i, name] of Object.entries(PAD_ONCE)) {
@@ -60,13 +63,14 @@ export class Controls {
     }
     const x = p.axes[0] ?? 0,
       steer = Math.abs(x) < 0.08 ? v(14) - v(15) : -Math.sign(x) * ((Math.abs(x) - 0.08) / 0.92) ** 1.35;
-    return { steer, gas: v(7), brake: v(6), hand: Math.max(v(0), v(5)), behind: v(4) > 0.5 };
+    return { steer, gas: v(7), brake: v(6), hand: Math.max(v(0), v(5)), behind: v(4) > 0.5, back: v(13) > 0.5 };
   }
   /** speed in metres a second: keys turn the wheel more slowly when you are fast. */
   read(dt, speed) {
     const pad = this._pad(),
       d = this.down,
       t = this.touch;
+    this.back = !this.off && (d.has('back') || !!pad?.back || !!t?.back);
     if (this.off) return { steer: 0, throttle: 0, brake: 0.3, hand: 0 };
     const want = (d.has('left') ? 1 : 0) - (d.has('right') ? 1 : 0);
     const keys = this.wheel.turn(want, speed, dt);

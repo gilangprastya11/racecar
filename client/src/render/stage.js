@@ -39,14 +39,22 @@ export class Stage {
       this.lost = true;
       this.onLost?.();
     });
-    this.resize();
+    this._size();
   }
+  /** A new size empties the picture, so it waits for the moment just before the next one is drawn. */
   resize() {
+    this.stale = true;
+  }
+  _size() {
+    this.stale = false;
     const w = Math.max(2, this.canvas.clientWidth || innerWidth),
       h = Math.max(2, this.canvas.clientHeight || innerHeight);
     const most = Math.sqrt(this.quality.pixels / (w * h)),
       ratio = Math.min(devicePixelRatio || 1, this.quality.ratio, most) * this.pace.scale;
     this.renderer.setPixelRatio(ratio);
+    this._sized(w, h);
+  }
+  _sized(w, h) {
     this.renderer.setSize(w, h, false);
     const size = this.renderer.getDrawingBufferSize(new THREE.Vector2());
     this.width = size.x;
@@ -107,6 +115,7 @@ export class Stage {
   render(dt, own = null) {
     const { renderer: r, world, camera, screen } = this;
     if (!world || this.lost || this.warming) return;
+    if (this.stale) this._size();
     r.info.reset();
     camera.updateMatrixWorld();
     world.update(dt, camera, own?.at ?? camera.position);
@@ -126,6 +135,22 @@ export class Stage {
     }
     screen.render(world.scene, camera);
     reflect(); // for the next frame
+  }
+  /** The picture as a JPEG file, sharper than on the screen. draw(): draws it once. */
+  async picture(draw) {
+    const { renderer: r, canvas } = this,
+      w = canvas.clientWidth,
+      wide = Math.max(this.width, this.quality.id === 'low' ? 1920 : 2560);
+    this.stale = false;
+    r.setPixelRatio(wide / w);
+    this._sized(w, canvas.clientHeight);
+    draw();
+    // the file is made from what was drawn just now, before the browser empties the canvas
+    const file = new Promise((ok, no) =>
+      canvas.toBlob((b) => (b ? ok(b) : no(new Error('no picture'))), 'image/jpeg', 0.93),
+    );
+    this.resize();
+    return file;
   }
   /** Call once per frame with the time it took. */
   measure(ms) {

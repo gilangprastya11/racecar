@@ -18,7 +18,7 @@ async function drive(size, more = {}) {
         yaw: window.__game.T.play.own.body.yaw,
         wheel: window.__game.T.play.own.body.steer,
       }));
-  await page.waitForFunction(() => window.__game.T.play.clock.t > 2.2);
+  await page.waitForFunction(() => window.__game.T.play.clock.t > 2.2, null, { timeout: 25000 });
   const { w, h } = await page.evaluate(() => ({ w: innerWidth, h: innerHeight }));
   if (!more.arrows) {
     // left thumb slides left while the right one holds the brake: both must work together

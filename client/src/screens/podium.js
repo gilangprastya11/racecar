@@ -5,9 +5,22 @@ import { h } from '../app/dom.js';
 import { S, hosting, prefs } from '../app/state.js';
 import { T, showCar } from '../app/theatre.js';
 import { net, quit, raceAlone } from '../app/session.js';
-import { btn, show } from '../app/widgets.js';
+import { btn, levelBar, show } from '../app/widgets.js';
 import { nth, time } from '../play/hud.js';
 import { corner } from './home.js';
+
+const number = (n) => n.toLocaleString('en');
+/** What the race was worth: points for skills and the place, and the level. */
+const gained = ({ skill, record, points, from, to }) =>
+  h(
+    'div.gain',
+    null,
+    h('span', null, 'Skill points'),
+    h('b', { class: record ? 'new' : '' }, record ? h('span.long', null, 'Your best here: ') : null, number(skill)),
+    h('span', null, 'Experience'),
+    h('b', null, `+${number(points)}`),
+    levelBar(to, from),
+  );
 
 export function podium() {
   const { result: r } = S,
@@ -78,6 +91,7 @@ export function podium() {
           ),
         ),
       ),
+      T.play?.gain ? gained(T.play.gain) : null,
       host
         ? h(
             'div.two',

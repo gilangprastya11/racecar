@@ -105,6 +105,44 @@ body.finished .hud .board {
   .finish-card {
     top: calc(var(--top) + 136px);
   }
+  /* everything on one screen: low rows, the points beside each other, the buttons always in reach */
+  [data-screen='podium'] #ui {
+    gap: 10px;
+    padding-top: 35dvh;
+  }
+  .results {
+    gap: 8px;
+    padding-top: 10px;
+    padding-bottom: 0;
+  }
+  .results td {
+    height: 42px;
+  }
+  .results td:nth-child(2) i {
+    vertical-align: 10px;
+  }
+  .results td small {
+    font-size: 12px;
+  }
+  .results .two {
+    position: sticky;
+    bottom: 0;
+    margin-top: auto;
+    padding: 8px 0 max(12px, env(safe-area-inset-bottom));
+    background: #0f1015;
+  }
+  .results .gain .long {
+    display: none; /* the colour says it */
+  }
+  .results .gain {
+    grid-template-columns: auto 1fr auto auto;
+    gap: 4px 8px;
+    padding-top: 8px;
+    font-size: 14px;
+  }
+  .results .gain b {
+    font-size: 16px;
+  }
   .btn.skip {
     left: var(--left);
   }
@@ -117,11 +155,32 @@ body.finished .hud .board {
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .results {
-    gap: 10px;
+    gap: 6px;
     max-height: calc(100% - var(--top) - var(--bottom) - 40px);
   }
+  .results th {
+    padding-bottom: 3px;
+  }
   .results td {
-    height: 32px;
+    height: 29px;
+    padding-block: 0;
+    line-height: 1.2;
+  }
+  .results .gain {
+    grid-template-columns: auto 1fr auto auto;
+    gap: 2px 10px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .results .gain b {
+    font-size: 15px;
+  }
+  .results .gain .long {
+    display: none; /* the colour says it */
+  }
+  .results .two {
+    position: sticky;
+    bottom: 0;
   }
   .results td small {
     display: inline;

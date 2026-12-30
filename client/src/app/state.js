@@ -37,6 +37,9 @@ const DEFAULTS = {
   arrows: '',
   calm: matchMedia('(prefers-reduced-motion: reduce)').matches ? '1' : '',
   camera: 'chase',
+  shake: '1',
+  ghost: '1',
+  rewound: '', // whether this device was told how to go back in time
 };
 /** prefs.car, prefs.car = ... : kept as text on this device. */
 export const prefs = Object.defineProperties(

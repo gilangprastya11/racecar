@@ -120,7 +120,7 @@ await Promise.all(
   ),
 );
 await pause(800);
-const rows = await Promise.all(rest.map((p) => p.locator('tbody tr').allInnerTexts()));
+const rows = await Promise.all(rest.map((p) => p.locator('tbody tr').allTextContents()));
 assert.equal(rows[0].length, 4, 'somebody who left is not ranked');
 assert.deepEqual(rows[1], rows[0], 'everybody sees the same result');
 say('result\n' + rows[0].map((r) => r.replace(/\s+/g, ' ')).join('\n'));

@@ -4,7 +4,8 @@ import { icons } from '../app/icons.js';
 import { S, isTouch, paintFor, pinText, prefs } from '../app/state.js';
 import { T, showCar } from '../app/theatre.js';
 import { net, raceAlone } from '../app/session.js';
-import { btn, dialog, show, toast } from '../app/widgets.js';
+import { level } from '../app/records.js';
+import { btn, dialog, levelBar, show, toast } from '../app/widgets.js';
 import { racePicker } from './arena-picker.js';
 import { carPicker } from './car-picker.js';
 import { settings } from './menu.js';
@@ -84,6 +85,7 @@ export function home(pin = '') {
       'section.start',
       { 'aria-label': 'Race' },
       name,
+      levelBar(level()),
       pin ? form : null,
       btn(
         'Create a room',

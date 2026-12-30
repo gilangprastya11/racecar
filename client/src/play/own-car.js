@@ -38,6 +38,11 @@ export class OwnCar {
     const { x, y, z, yaw, pitch, roll, steer } = this.body;
     this.last = { x, y, z, yaw, pitch, roll, steer, drop: this._drops(), turn: this.body.wheels.map((w) => w.turn) };
   }
+  /** After it was put somewhere else: no gliding from the old place. */
+  settle() {
+    this.bump = 0;
+    this._keep();
+  }
   _drops() {
     const b = this.body;
     return b.wheels.map((w) => clamp(w.along * b.pitch + w.across * b.roll + w.squash - 0.075, -0.09, 0.12));

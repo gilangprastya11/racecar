@@ -8,7 +8,16 @@ export class Clock {
     this.news = 0;
   }
   get t() {
-    return performance.now() / 1000 + this.off;
+    return this.still ?? performance.now() / 1000 + this.off;
+  }
+  /** Alone, the time stands still while the menu is open. */
+  hold(on) {
+    if (on) this.still ??= this.t;
+    else if (this.still !== undefined) {
+      const t = this.still;
+      this.still = undefined;
+      this.set(t);
+    }
   }
   /** t: time in a message. late: how long it was on its way. */
   hear(t, late) {

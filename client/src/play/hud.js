@@ -19,12 +19,16 @@ export class Hud {
     this.lap = cell('lap', 'Lap');
     this.clock = cell('clock', 'Time');
     this.best = cell('best', 'Best lap');
+    this.end = cell('end', 'Race ends in');
+    this.end.hidden = true;
     this.board = h('ol.board', { 'aria-label': 'Order' });
     this.map = h('canvas.map', { 'aria-hidden': 'true' });
     this.speed = h('b.speed', null, '0');
     this.gear = h('span.gear', null, o.electric ? 'E' : '1');
     this.revs = h('i');
     this.helper = h('span.assist', { 'aria-hidden': 'true' }, 'Auto brake');
+    this.gap = h('b.gap', { 'aria-hidden': 'true' });
+    this.speedTrap = h('div.trap', { role: 'status' });
     this.big = h('div.big', { role: 'status' });
     this.note = h('div.note', { role: 'status' });
     this.tags = new Map();
@@ -33,10 +37,11 @@ export class Hud {
       'div.hud',
       null,
       this.tagBox,
-      h('div.top-left', null, this.place, h('div.times', null, this.lap, this.clock, this.best)),
+      h('div.top-left', null, this.place, h('div.times', null, this.lap, this.clock, this.gap, this.best, this.end)),
       this.board,
       h('div.map-box', null, this.map),
       h('div.dial', null, h('div.revs', null, this.revs), this.gear, this.speed, h('small', null, 'km/h'), this.helper),
+      this.speedTrap,
       this.big,
       this.note,
       h('button.menu-key', { type: 'button', 'aria-label': 'Menu', html: icons.menu, onclick: () => o.act('menu') }),
@@ -144,6 +149,41 @@ export class Hud {
     this._put(this.clock.lastChild, time(Math.max(0, t)));
     this._put(this.best.lastChild, best ? time(best) : '–');
   }
+  /** Against your best lap, in seconds: less is better. */
+  split(seconds) {
+    this.gap.textContent = `${seconds < 0 ? '−' : '+'}${Math.abs(seconds).toFixed(2)}`;
+    this.gap.className = `gap on ${seconds < 0 ? 'good' : 'bad'}`;
+    clearTimeout(this.gapTimer);
+    this.gapTimer = setTimeout(() => this.gap.classList.remove('on'), 3200);
+  }
+  /** What the speed trap measured. best: true for the best so far, null for the first. */
+  trap(kmh, best) {
+    this.speedTrap.replaceChildren(
+      h('small', null, best ? 'Speed trap, your best' : 'Speed trap'),
+      h('b', null, String(kmh)),
+      h('small', null, 'km/h'),
+    );
+    this.speedTrap.className = 'trap';
+    void this.speedTrap.offsetWidth;
+    this.speedTrap.className = `trap on ${best ? 'best' : ''}`;
+  }
+  /** Seconds that are left for those who are still driving, or null. */
+  ends(seconds) {
+    this.end.hidden = seconds === null;
+    if (seconds !== null) this._put(this.end.lastChild, String(Math.max(0, Math.ceil(seconds))));
+  }
+  /** What race this is, over the pictures before the start. */
+  title(name, place, laps) {
+    this.el.append(
+      h(
+        'div.race-title',
+        null,
+        h('b', null, name),
+        h('span', null, place),
+        h('span', null, `${laps} ${laps === 1 ? 'lap' : 'laps'}`),
+      ),
+    );
+  }
   /** Shows that the car brakes for you, so that nobody wonders where the speed goes. */
   assist(on) {
     if (on) this.assisted = performance.now();
@@ -181,6 +221,7 @@ export class Hud {
   }
   dispose() {
     clearTimeout(this.timer);
+    clearTimeout(this.gapTimer);
     this.el.remove();
   }
 }

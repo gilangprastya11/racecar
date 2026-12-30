@@ -25,7 +25,7 @@ async function visit(size) {
   await look(page, size, 'lobby');
   await click(page, 'Start the race');
   await racing(page);
-  await page.waitForFunction(() => window.__game.T.play.clock.t > 2);
+  await page.waitForFunction(() => window.__game.T.play.clock.t > 2, null, { timeout: 25000 });
   await look(page, size, 'race');
   await click(page, 'Menu');
   await look(page, size, 'menu');

@@ -4,6 +4,7 @@ import { MODE, pack, unpack } from '../../../shared/car-state.js';
 import { CARS } from '../../../shared/cars.js';
 import { clamp, ease, turn } from '../../../shared/maths.js';
 import { CarBody, STEP } from '../../../shared/physics/car.js';
+import { warmUp } from './start-film.js';
 
 const STALE = 1.1; // seconds without news: then you can drive through it
 
@@ -11,6 +12,7 @@ export class Rival {
   constructor(entry, track) {
     this.id = entry.id;
     this.track = track;
+    this.slot = entry.slot ?? 0;
     this.spec = CARS[entry.car];
     this.at = -1e9;
     this.s = unpack(entry.state);
@@ -28,6 +30,14 @@ export class Rival {
     if (at < this.at) return;
     this.at = at;
     this.s = unpack(state);
+  }
+  /** Time was turned back: at race time t the car is where this state says. */
+  jump(t, at, state) {
+    this.at = at;
+    this.s = unpack(state);
+    Object.assign(this.now, this.s, this._guess(t));
+    this.i = -1;
+    this.slow = 0;
   }
   /** No more news will come: from now on this device drives the car. */
   letGo(t, seed) {
@@ -96,12 +106,15 @@ export class Rival {
     this.speed = speed;
     this.where = at;
     this.slow = Math.hypot(s.vx, s.vz) < 2.5 ? this.slow + dt : 0;
-    this.solid = !(s.mode & MODE.GHOST) && t - this.at < STALE && this.slow < 3 && !!fresh;
+    // before the green light nobody moves and no news comes: that is no reason to disappear
+    if (t < 0) this.slow = 0;
+    this.solid = !(s.mode & MODE.GHOST) && (t < 0.4 || (t - this.at < STALE && this.slow < 3 && !!fresh));
     for (let i = 0; i < 4; i++)
       this.turns[i] += (speed / this.spec.radius) * dt * (i > 1 && s.mode & MODE.HAND ? 0.2 : 1);
     // revs fall when the gear goes up
     if (this.rpm !== undefined && this.rpm - s.rpm > 0.12 && speed > 8) this.shifted++;
     this.rpm = s.rpm;
+    this.warm = t < 0 && !this.spec.electric ? warmUp(t, this.slot * 3 + 1) : 0; // engines are played with before the start
   }
   /** For contact: like a CarBody. */
   get body() {
@@ -141,9 +154,9 @@ export class Rival {
       speed: this.speed ?? 0,
       brake: s.brake,
       gas: s.gas,
-      rpm: s.rpm,
+      rpm: Math.max(s.rpm, this.warm ?? 0),
       gear: 1,
-      load: s.gas,
+      load: this.warm ? Math.max(0, this.warm - 0.14) : s.gas,
       shifted: this.shifted,
       skid: s.skid,
       ghost: !!(s.mode & MODE.GHOST) || !this.solid,
