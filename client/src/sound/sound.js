@@ -2,8 +2,10 @@
 import * as THREE from 'three';
 import { clamp } from '../../../shared/maths.js';
 import { prefs } from '../app/state.js';
+import { AroundSound } from './around-sound.js';
 import { Bank, clips } from './bank.js';
 import { BARRIERS, CrashSound } from './crash-sound.js';
+import { Echo } from './echo.js';
 import { EngineSound } from './engine-sound.js';
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -14,6 +16,8 @@ class Sound {
     this.engines = new Map();
     this.on = false;
     this.crashes = new CrashSound(this);
+    this.around = new AroundSound(this);
+    this.ear = new THREE.Vector3();
     this.side = new THREE.Vector3();
   }
   /** Browsers allow sound only after a press. */
@@ -44,6 +48,7 @@ class Sound {
       edge.attack.value = 0.001;
       edge.release.value = 0.09;
       this.bang.connect(edge).connect(this.ctx.destination);
+      this.echo = new Echo(this.ctx, [this.master, this.bang], this.world);
       this.bank.load('engines');
       this.bank.load('effects').then((b) => (this.fx = b));
     }
@@ -65,7 +70,8 @@ class Sound {
     if (on) this.ctx?.suspend();
     else this.ctx?.resume();
   }
-  async start(arena) {
+  /** simple: without the echo, for weak devices. */
+  async start(arena, simple = false) {
     this.unlock();
     this.stop();
     if (!this.ctx) return;
@@ -79,6 +85,8 @@ class Sound {
     this.arena = arena;
     this.plastic = arena === 'lounge' || arena === 'circuit';
     this.crashes.stop();
+    this.around.stop();
+    this.echo.set(simple ? null : arena);
     this.beds = [];
     const { ctx, bank } = this;
     const bed = (buffer, clip, pan, at) => {
@@ -130,13 +138,21 @@ class Sound {
       .connect(crash ? this.bang : this.master);
     s.onended = () => p.disconnect();
   }
-  /** cars: [{ id, car, pose, own }]. */
-  update(dt, { own, camera, cars }) {
+  /** Where something is for your ears: { far, side: -1 left to 1 right }. */
+  where({ x, z }) {
+    const dx = x - this.ear.x,
+      dz = z - this.ear.z,
+      far = Math.hypot(dx, dz) || 1;
+    return { far, side: (dx * this.side.x + dz * this.side.z) / far };
+  }
+  /** cars: [{ id, car, pose, own }]. crowd: the people beside the road, see world/crowd. */
+  update(dt, { own, camera, cars, crowd }) {
     if (!this.ready || this.ctx.state !== 'running') return;
     const seen = new Set(),
       right = this.side.setFromMatrixColumn(camera.matrixWorld, 0),
       ear = camera.position,
       me = own ?? cars[0]?.pose;
+    this.ear.copy(ear);
     for (const c of cars) {
       seen.add(c.id);
       let e = this.engines.get(c.id);
@@ -161,7 +177,26 @@ class Sound {
       this._tyres(own);
       this.crashes.update(dt, Math.hypot(own.vx, own.vz) / 85, this.tyres);
     }
+    if (me)
+      this.around.update(
+        dt,
+        me,
+        cars.filter((c) => c.pose !== me),
+        crowd,
+      );
     this._nature(dt);
+  }
+  knock(...o) {
+    if (this.ready && this.level === 1) this.around.knock(...o);
+  }
+  whoosh(...o) {
+    if (this.ready) this.around.whoosh(...o);
+  }
+  skill(e) {
+    if (this.ready) this.around.skill(e);
+  }
+  shutter() {
+    if (this.ready) this.around.shutter();
   }
   _shift(c, e) {
     const { shifted, rpm, speed } = c.pose;

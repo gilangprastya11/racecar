@@ -57,6 +57,7 @@ export const EFFECTS = () => ({
     groan: even('railScrape', 2.4, { from: 0.4, to: 3.5, fade: 0.5 }),
     mush: even('dirt', 1.3, { hp: 60, lp: 5000, from: 0.5, to: 5, fade: 0.4 }),
     rush: even('windNoise', 5, { from: 10, to: 60, fade: 1 }),
+    crowd: even('crowdD', 9, { hp: 180, fade: 2, want: 0.16 }),
   },
   hits: {
     // every crash: the weight, the body of the car (a knock or a crunch), what it hit, and what falls off
@@ -71,6 +72,16 @@ export const EFFECTS = () => ({
     plastic: [hit('toyCrash', 0, 0.05, 0.2, { dense: 0.26 }), hit('plasticDrop', 0.5, 0.6, 0.35, { dense: 0.26 }), hit('plasticFall', 0.17, 0.27, 0.4, { dense: 0.26 }), hit('bricks', 2.2, 2.45, 0.3, { dense: 0.26 }), hit('bricks', 0.85, 1.1, 0.35, { dense: 0.26 })],
     bits: [hit('headlight', 10.14, 10.25, 0.9), hit('scrapMetal', 2.5, 2.6, 0.9, { want: 0.14 }), hit('scrapMetal', 4.75, 4.85, 1, { want: 0.14 }), hit('crashGlass', 0.85, 0.95, 1)],
     pop: [hit('blowout', 0, 0.6, 0.28, { lp: 2600 }), hit('blowout', 2.4, 3.2, 0.24, { lp: 2600 })],
+    // things beside the road that cars knock over
+    wood: [hit('crateC', 0, 0.2, 0.9, { dense: 0.3 }), hit('crateD', 0, 0.1, 0.7, { dense: 0.3 }), hit('planks', 0.2, 0.4, 1.1, { dense: 0.3 }), hit('crateB', 0, 0.05, 0.4, { dense: 0.28 }), hit('crateA', 0, 0.05, 0.35, { dense: 0.28 })],
+    tin: [hit('tankHit', 0.02, 0.12, 0.9, { dense: 0.26 }), hit('binTaps', 37.4, 37.9, 0.7, { dense: 0.26 }), hit('binToss', 1.8, 2.2, 0.8, { dense: 0.26 }), hit('binTaps', 33.2, 33.7, 0.7, { dense: 0.26 }), hit('binToss', 27.9, 28.4, 0.9, { dense: 0.26 })],
+    pot: [hit('potBreak', 2.8, 3, 0.9, { dense: 0.3 }), hit('potBreak', 5.8, 6.1, 0.8, { dense: 0.3 }), hit('potBreak', 8.9, 9.2, 0.7, { dense: 0.3 }), hit('cupBreak', 0.1, 0.3, 0.9, { dense: 0.26 })],
+    straw: [hit('grass', 5.6, 5.8, 0.5, { dense: 0.2 }), hit('grass', 7.4, 7.6, 0.5, { dense: 0.2 }), hit('grass', 2.8, 3, 0.5, { dense: 0.2 })],
+    foam: [hit('partsBreak', 15.2, 15.5, 0.4, { dense: 0.24 }), hit('partsBreak', 25.2, 25.6, 0.4, { dense: 0.24 }), hit('planks', 0.35, 0.5, 0.3, { hp: 400, dense: 0.24 })],
+    whoosh: [hit('whooshA', 0, 0.1, 0.5, { want: 0.2 }), hit('whooshB', 0.5, 0.65, 1, { pre: 0.05, want: 0.2 })],
+    roar: [hit('crowdA', 1.6, 2.2, 4.5, { pre: 0.3, hp: 150, want: 0.17 }), hit('crowdC', 4.7, 5.1, 4, { pre: 0.3, hp: 150, want: 0.17 }), hit('crowdB', 20.2, 20.9, 4.5, { pre: 0.4, hp: 150, want: 0.17 })],
+    airhorn: [hit('airhorn', 0, 0.05, 1.5, { hp: 200, want: 0.12 })],
+    shutter: [hit('shutter', 0.15, 0.3, 0.12, { hp: 300, want: 0.12 }), hit('shutter', 0.75, 0.9, 0.12, { hp: 300, want: 0.12 }), hit('shutterB', 0.45, 0.6, 0.35, { hp: 300, want: 0.12 })],
     gear: [hit('gear', 5.3, 6.3, 0.22, { hp: 200 }), hit('gear', 9.2, 10, 0.22, { hp: 200 }), hit('gear', 11.3, 12, 0.22, { hp: 200 })],
     count: [hit('horn', 7.6, 8, 0.2)],
     go: [hit('horn', 8, 8.4, 0.75)],
