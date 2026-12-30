@@ -9,10 +9,10 @@ import { touch } from './physics/contact.js';
 import { buildTrack } from './track.js';
 import { wrap } from './maths.js';
 
-export const COUNTDOWN = 5.5; // seconds from the start of the race view to the green light
-const LATE = 40, // seconds the others get after the first person has finished
-  LAST = 200, // seconds after the winner, whoever that is
-  AWAY = 2.5, // then the autopilot takes the car of somebody who lost the connection
+export const COUNTDOWN = 7.6; // seconds from the start of the race view to the green light
+export const LATE = 40, // seconds the others get after the first person has finished
+  LAST = 200; // seconds after the winner, whoever that is
+const AWAY = 2.5, // then the autopilot takes the car of somebody who lost the connection
   FASTEST = 125, // metres a second
   PATIENCE = 14, // seconds to wait for people whose device is still loading
   SHOW = 9; // seconds the race goes on after the last person has finished, before the result
@@ -196,7 +196,7 @@ export class Race {
       const lap = time - c.since,
         best = !c.best || lap < c.best;
       if (best) c.best = lap;
-      this.events.push({ e: 'lap', id: c.id, lap: c.lap, time: +lap.toFixed(3), best });
+      this.events.push({ e: 'lap', id: c.id, lap: c.lap, time: +lap.toFixed(3), at: +time.toFixed(3), best });
     }
     c.since = c.lap ? time : 0;
     c.lap++;
