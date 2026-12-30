@@ -2,6 +2,8 @@
 
 Supercar racing in the browser for up to five people. One person creates a room, the others join with a six-digit PIN, a link or a QR code. Bots fill empty places, and you can race alone.
 
+**Play it: https://game.brainmelter.org/racecar/**
+
 ![Racing through the rain on Neon Mile](docs/pictures/neon.jpg)
 
 ## Eight tracks
@@ -22,6 +24,10 @@ And three where the cars are toys:
 | ![Pocket 4WD Cup](docs/pictures/circuit.jpg) **Pocket 4WD Cup**, a plastic circuit with a bridge in a toy workshop at night | |
 
 The road is different on each: wet tarmac slides, snow slides more, and sand beside the road slows you down. On the toy tracks, striped pads push you, and the raised edges of the plastic lead you back.
+
+People watch from stands and beside the road, and what stands on the verge can be smashed.
+
+![The crowd at Costa Alta, taken with the photo mode](docs/pictures/crowd.jpg)
 
 ## Five cars
 

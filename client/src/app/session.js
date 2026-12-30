@@ -1,6 +1,7 @@
 // Every message from the room arrives here and changes what you see.
 import { Net } from './net.js';
 import { $, h } from './dom.js';
+import { played } from './played.js';
 import { S, isTouch, prefs } from './state.js';
 import { T, prepare, startPlay, stopPlay } from './theatre.js';
 import { loading, toast } from './widgets.js';
@@ -119,6 +120,7 @@ async function enterRace(race) {
     sound.start(race.arena, T.stage.quality.id === 'low');
     for (const m of waiting) play.feed(m);
     net.send({ k: 'ready' });
+    if (play.own) played();
   } catch (e) {
     if (mine !== round) return;
     console.error(e);
