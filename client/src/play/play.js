@@ -10,6 +10,7 @@ import { SURFACES } from '../effects/surfaces.js';
 import { CarView } from './car-view.js';
 import { ChaseCamera } from './cameras.js';
 import { Clock } from './clock.js';
+import { Finish } from './finish.js';
 import { Hud, nth, time } from './hud.js';
 import { OwnCar } from './own-car.js';
 import { Rival } from './rival.js';
@@ -92,7 +93,9 @@ export class Play {
     this.order = [];
     this._order(race.cars.map((c) => [c.id, 0, c.far]));
     world.startLamps(0);
-    if (this.finished) this._relax();
+    this.finish = null; // from the finish on: see finish.js
+    if (this.finished || race.show) this._relax();
+    if (race.show) this.finish.last();
     stage.show(world);
     this.warm = false;
   }
@@ -155,17 +158,31 @@ export class Play {
       if (c) c.done = e.time;
       if (e.id === you) {
         this.finished = e.time;
-        hud.shout(e.place === 1 ? 'You win' : `${nth(e.place)} place`, 'end');
-        hud.say(`Finished in ${time(e.time)}`, 0);
+        hud.shout('');
+        hud.say('', 1);
         sound.finish(e.place);
         this._relax();
+        this.finish.place(e.place, e.time, this.laps > 1 ? this.best : 0);
       } else if (c && !this.finished) hud.say(`${c.name} finished ${nth(e.place)}`, 2400);
+    } else if (e.e === 'show') {
+      const late = this.own && !this.finished;
+      this._relax();
+      if (late) this.finish.timeUp();
+      this.finish.last();
     }
   }
+  /** The driving is over: the car goes on by itself. */
   _relax() {
     this.own?.relax();
-    this.after = 0;
-    document.body.classList.add('finished');
+    this.finish ??= new Finish(this);
+  }
+  /** The result is on the screen. No news comes from now on, so every car drives by itself behind it. */
+  roam() {
+    this._relax();
+    this.roaming = true;
+    let seed = 1;
+    for (const r of this.rivals.values()) r.letGo(this.clock.t, seed++);
+    this.finish.showResult();
   }
   honk(id) {
     this.sound.horn(id, this.views.get(id)?.pose, id === this.you);
@@ -178,7 +195,9 @@ export class Play {
     const t = this.waiting ? -COUNTDOWN : this.clock.t,
       held = t < 0,
       { own, stage, controls, hud, sound } = this;
-    for (const r of this.rivals.values()) r.update(dt, t);
+    const cars = [...this.rivals.values()].map((r) => r.body);
+    if (this.roaming && own) cars.push(own.body);
+    for (const r of this.rivals.values()) r.update(dt, t, cars);
     const me = own ? own.body : null;
     const input = own ? controls.read(dt, me.speed) : null;
     if (own) {
@@ -189,7 +208,7 @@ export class Play {
         [...this.rivals.values()].map((r) => r.body),
       );
       this.sinceSend += dt;
-      if (this.sinceSend >= 1 / this.rate && !held) {
+      if (this.sinceSend >= 1 / this.rate && !held && !this.roaming) {
         this.sinceSend = Math.min(this.sinceSend - 1 / this.rate, 0.05);
         this.send({ k: 'st', s: own.state() });
       }
@@ -229,11 +248,13 @@ export class Play {
         .map((o) => ({ id: o.id, color: o.color, x: poses.get(o.id).x, z: poses.get(o.id).z }));
       hud.drawMap(dots.sort((a, b) => (a.id === this.you) - (b.id === this.you)));
     }
-    if (own && !this.finished) this._warn();
-    this.line?.update(!this.finished);
-    hud.assist(!!own && !this.finished && !held && own.help.braking > 0.4);
+    if (own && !this.finish) this._warn();
+    this.line?.update(!this.finish);
+    hud.assist(!!own && !this.finish && !held && own.help.braking > 0.4);
     this._tags(poses, p);
-    stage.speed = Math.max(0, (p.speed - 28) / 62) * (this.calm ? 0.25 : 1);
+    // the streaks of speed belong to the camera behind the car
+    const rush = this.finish && !this.finish.riding ? 0 : this.calm ? 0.25 : 1;
+    stage.speed = Math.max(0, (p.speed - 28) / 62) * rush;
 
     sound.update(dt, {
       own: own ? p : null,
@@ -277,20 +298,17 @@ export class Play {
   _camera(dt, t, p) {
     const { cam, own } = this,
       spec = own?.spec ?? this.rivals.values().next().value.spec;
-    if (t < -2.6 && !this.finished) {
+    this.finish?.update(dt, p);
+    if (this.finish && !this.finish.riding) this.finish.camera.update(dt, p);
+    else if (t < -2.6) {
       const k = 1 - (-t - 2.6) / (COUNTDOWN - 2.6);
       cam.orbit(dt, p, 0.65 + k * 1.5, { far: 5.6 + k * 0.6, up: 0.75 + k * 0.7 });
-    } else if (t < -1.4 && !this.finished)
+    } else if (t < -1.4)
       cam.orbit(dt, p, 2.15 + ((-2.6 - t) / -1.2) * 0.99, { far: 6.2, up: 1.5, part: (t + 2.6) / 1.2 });
-    else if (this.finished) {
-      this.after += dt;
-      if (this.after < 1.4)
-        cam.update(dt, p, { top: spec.top / 3.6, size: spec.size[2], seat: { ahead: 0.9, up: 1.15 } });
-      else cam.orbit(dt, p, 2.6 + (this.after - 1.4) * 0.22, { far: 6.8, up: 1.35 });
-    } else
+    else
       cam.update(dt, p, {
         seat: this.cam.view === 'bonnet' ? this.views.get(this.seen).bonnet() : null,
-        behind: this.controls.behind,
+        behind: this.controls.behind && !this.finish,
         top: spec.top / 3.6,
         size: spec.size[2],
       });
@@ -339,13 +357,13 @@ export class Play {
       this.cam.jump();
       return;
     }
-    if (!this.finished && this.clock.t > 0) {
+    if (!this.finish && this.clock.t > 0) {
       this.own.reset();
       this.cam.jump();
     }
   }
   dispose() {
-    document.body.classList.remove('finished');
+    this.finish?.dispose();
     for (const v of this.views.values()) v.dispose();
     this.puffs.dispose();
     this.sparks.dispose();

@@ -31,7 +31,8 @@ class Sound {
       limit.ratio.value = 6;
       limit.attack.value = 0.004;
       limit.release.value = 0.18;
-      this.world = this.ctx.createGain(); // becomes quieter for a moment in a crash
+      this.world = this.ctx.createGain(); // becomes quieter for a moment in a crash, and behind the result
+      this.level = 1;
       this.master.connect(this.world).connect(limit).connect(this.ctx.destination);
       // a crash has a way out of its own: the limit above would take away the bang
       this.bang = this.ctx.createGain();
@@ -51,6 +52,14 @@ class Sound {
   volume(v) {
     for (const out of [this.master, this.bang]) out?.gain.setTargetAtTime(v, this.ctx.currentTime, 0.02);
   }
+  /** Behind the result the race is only heard softly. */
+  far(on) {
+    this.level = on ? 0.22 : 1;
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    this.world.gain.cancelScheduledValues(now);
+    this.world.gain.setTargetAtTime(this.level, now, on ? 0.5 : 0.01);
+  }
   /** The race stands still. */
   hold(on) {
     if (on) this.ctx?.suspend();
@@ -62,6 +71,7 @@ class Sound {
     if (!this.ctx) return;
     const run = (this.run = {});
     this.on = true;
+    this.far(false);
     const [engines, fx, place] = await Promise.all(['engines', 'effects', arena].map((n) => this.bank.load(n)));
     if (this.run !== run || !engines || !fx) return;
     this.fx = fx;
@@ -201,7 +211,8 @@ class Sound {
   }
   /** v: how hard, in metres a second. what: 'car' or 'wall'. side: -1 left to 1 right. */
   crash(v, what, side) {
-    if (this.ready) this.crashes.hit(v, { what: what === 'car' ? 'car' : BARRIERS[this.arena], side });
+    if (this.ready && this.level === 1)
+      this.crashes.hit(v, { what: what === 'car' ? 'car' : BARRIERS[this.arena], side });
   }
   scrape(what) {
     this.crashes.scrape(what === 'car' ? 'car' : BARRIERS[this.arena]);
@@ -211,8 +222,8 @@ class Sound {
     const { gain } = this.world,
       now = this.ctx.currentTime;
     gain.cancelScheduledValues(now);
-    gain.setTargetAtTime(1 - 0.65 * k, now, 0.006);
-    gain.setTargetAtTime(1, now + 0.12 + 0.2 * k, 0.16);
+    gain.setTargetAtTime(this.level * (1 - 0.65 * k), now, 0.006);
+    gain.setTargetAtTime(this.level, now + 0.12 + 0.2 * k, 0.16);
   }
   beep(go) {
     this._hit(clips.hits[go ? 'go' : 'count'][0], { gain: 0.55, rate: go ? 1.5 : 1 });

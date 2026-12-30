@@ -62,7 +62,7 @@ export class OwnCar {
     this.rest = Math.min(0.12, this.rest + dt);
     this.bump = 0;
     if (this.pilot) {
-      this.pilot.drive([], dt);
+      this.pilot.drive(others, dt);
       input = { ...this.pilot.input, throttle: this.pilot.input.throttle * 0.7 };
     }
     this.input = input;

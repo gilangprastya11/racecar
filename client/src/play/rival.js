@@ -1,7 +1,9 @@
 // A car that somebody else drives. Its messages are a little old, so we work out where it must be now.
-import { MODE, unpack } from '../../../shared/car-state.js';
+import { Bot } from '../../../shared/bots.js';
+import { MODE, pack, unpack } from '../../../shared/car-state.js';
 import { CARS } from '../../../shared/cars.js';
 import { clamp, ease, turn } from '../../../shared/maths.js';
+import { CarBody, STEP } from '../../../shared/physics/car.js';
 
 const STALE = 1.1; // seconds without news: then you can drive through it
 
@@ -27,6 +29,29 @@ export class Rival {
     this.at = at;
     this.s = unpack(state);
   }
+  /** No more news will come: from now on this device drives the car. */
+  letGo(t, seed) {
+    const n = this.now,
+      body = new CarBody(this.spec, this.track);
+    body.put({ x: n.x, y: n.y, z: n.z, yaw: n.yaw }, Math.max(4, this.speed ?? 0));
+    this.free = { body, pilot: new Bot(body, 'medium', seed), rest: 0 };
+    this._drive(0, t, []);
+  }
+  _drive(dt, t, others) {
+    const { free } = this,
+      { body, pilot } = free;
+    pilot.drive(
+      others.filter((o) => o.of !== this),
+      dt,
+    );
+    pilot.input.throttle *= 0.65; // nobody races any more
+    for (free.rest += dt; free.rest >= STEP; free.rest -= STEP) body.step(pilot.input);
+    if (pilot.stuck > 2.5) {
+      body.put({ ...this.track.place(body.s, 0), s: body.s, lat: 0 }, 12);
+      pilot.stuck = 0;
+    }
+    this.news(t - free.rest, pack(body, pilot.input));
+  }
   /** Where the last message says it is at race time t. */
   _guess(t) {
     const s = this.s,
@@ -38,7 +63,9 @@ export class Rival {
       vz = s.vz * cos - s.vx * sin;
     return { x: s.x + vx * late, z: s.z + vz * late, y: s.y + s.vy * late, yaw: s.yaw + s.spin * late };
   }
-  update(dt, t) {
+  /** others: the other cars, for when this one drives by itself. */
+  update(dt, t, others = []) {
+    if (this.free) this._drive(dt, t, others);
     const n = this.now,
       g = this._guess(t),
       s = this.s;
@@ -79,7 +106,20 @@ export class Rival {
   /** For contact: like a CarBody. */
   get body() {
     const n = this.now;
-    return { x: n.x, y: n.y, z: n.z, yaw: n.yaw, vx: n.vx, vz: n.vz, spec: this.spec, solid: this.solid };
+    return {
+      of: this,
+      x: n.x,
+      y: n.y,
+      z: n.z,
+      yaw: n.yaw,
+      vx: n.vx,
+      vz: n.vz,
+      s: this.where?.s ?? 0,
+      lat: this.where?.lat ?? 0,
+      speed: this.speed ?? 0,
+      spec: this.spec,
+      solid: this.solid,
+    };
   }
   pose() {
     const n = this.now,

@@ -131,6 +131,9 @@ export class Room {
       case 'ready':
         this.race?.ready(p.id);
         break;
+      case 'skip':
+        this.race?.skip(p.id);
+        break;
       case 'ping':
         send(p.sock, { k: 'pong', c: m.c, t: this.race?.t ?? null });
         break;

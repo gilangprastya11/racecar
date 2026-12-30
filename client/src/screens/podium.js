@@ -1,4 +1,4 @@
-// The result.
+// The result. It comes in over the race, where the cars drive on.
 import { ARENAS } from '../../../shared/arenas.js';
 import { CARS } from '../../../shared/cars.js';
 import { h } from '../app/dom.js';
@@ -14,8 +14,11 @@ export function podium() {
     win = r.rows[0],
     mine = r.rows.find((x) => x.id === S.you),
     fastest = Math.min(...r.rows.map((x) => x.best ?? Infinity));
-  T.garage?.frameFor({ x: -0.34, y: 0.02, far: 7.6, tall: 0.62 });
-  showCar(win.car, win.paint, win.name); // the winner's car
+  // somebody who comes in now has no race behind it: they see the winner's car in the garage
+  if (!T.play) {
+    T.garage?.frameFor({ x: -0.34, y: 0.02, far: 7.6, tall: 0.62 });
+    showCar(win.car, win.paint, win.name);
+  }
   const back = () => {
     showCar();
     if (S.solo) quit();
@@ -34,8 +37,8 @@ export function podium() {
       'header.winner',
       null,
       h('small', null, `${ARENAS[r.arena].name}, ${r.laps} ${r.laps === 1 ? 'lap' : 'laps'}`),
-      h('h2', null, mine?.place === 1 ? 'You win' : `${win.name} wins`),
-      mine && mine.place > 1 ? h('p', null, `You came ${nth(mine.place)}`) : h('p', null, CARS[win.car].name),
+      h('h2', null, !mine ? `${win.name} wins` : mine.place === 1 ? 'You win' : `${nth(mine.place)} place`),
+      h('p', null, mine && mine.place > 1 ? `${win.name} wins` : CARS[win.car].name),
     ),
     h(
       'section.panel.results',
@@ -58,10 +61,10 @@ export function podium() {
         h(
           'tbody',
           null,
-          r.rows.map((x) =>
+          r.rows.map((x, i) =>
             h(
               'tr',
-              { class: x.id === S.you ? 'me' : '' },
+              { class: x.id === S.you ? 'me' : '', style: `--n:${i}` },
               h('td.nr', null, String(x.place)),
               h(
                 'td',

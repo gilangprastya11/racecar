@@ -104,7 +104,7 @@ test('the race ends soon after the first person, and orders the rest by distance
   }
   const { rows } = race.result();
   assert.equal(rows[0].id, 'c0');
-  assert.ok(race.t < rows[0].time + 41);
+  assert.ok(race.t < rows[0].time + 50);
   assert.equal(rows.at(-1).id, 'c2');
   assert.ok(rows.find((r) => r.id === 'c1').place < 5);
 });
@@ -180,4 +180,71 @@ test('a false height at a bridge does not skip a piece of the road', () => {
     assert.notEqual(drive(), false);
   }
   assert.ok(c.far > before + 25);
+});
+
+/** A race with one or two people, up to the moment the last of them is over the line. */
+function finished(people) {
+  const race = new Race({ arena: 'touge', laps: 1, level: 'easy', entries: field(people) }),
+    cars = [...Array(people)].map((_, i) => honest(race, `c${i}`, 60 - i * 4)),
+    ev = [];
+  const go = (seconds) => {
+    for (let t = 0; t < seconds && !race.over; t += TICK) {
+      race.step(TICK);
+      for (const drive of cars) drive();
+      ev.push(...race.flush());
+    }
+  };
+  while (race.showAt === null && race.t < 200) go(TICK);
+  return { race, ev, go };
+}
+
+test('after the finish the race goes on for some seconds before the result', () => {
+  const { race, ev, go } = finished(1),
+    me = race.cars.get('c0'),
+    far = me.far;
+  assert.ok(me.done);
+  assert.equal(ev.at(-1).e, 'show');
+  assert.equal(race.over, false, 'not over in the moment of the finish');
+  go(7);
+  assert.equal(race.over, false);
+  assert.ok(me.far > far + 300, 'the car drives on');
+  go(3);
+  assert.equal(race.over, true);
+  assert.equal(ev.at(-1).e, 'over');
+  assert.equal(race.result().rows.find((r) => r.id === 'c0').time, +me.done.toFixed(3), 'the time stays');
+});
+
+test('the wait after the finish can be skipped, but only by everybody together', () => {
+  const alone = finished(1);
+  alone.race.skip('c0');
+  alone.go(0.1);
+  assert.equal(alone.race.over, true);
+
+  const two = finished(2);
+  two.race.skip('c0');
+  two.race.skip('nobody');
+  two.go(2);
+  assert.equal(two.race.over, false, 'one of two is not everybody');
+  two.race.setAway('c1', true);
+  two.go(0.1);
+  assert.equal(two.race.over, true, 'nobody waits for somebody who is gone');
+});
+
+test('skipping before the finish does nothing', () => {
+  const race = new Race({ arena: 'touge', laps: 1, level: 'easy', entries: field(1) });
+  race.skip('c0');
+  while (race.t < 3) race.step(TICK);
+  assert.equal(race.over, false);
+  assert.equal(race.skipped.size, 0);
+});
+
+test('when the time is up, a person who is still driving gets no late result', () => {
+  const race = new Race({ arena: 'touge', laps: 1, level: 'easy', entries: field(2) }),
+    fast = honest(race, 'c0', 60);
+  while (race.showAt === null && race.t < 300) (race.step(TICK), fast());
+  const late = race.cars.get('c1');
+  assert.ok(race.t > race.cars.get('c0').done + 39);
+  late.far = race.track.length * 2;
+  race._moved(late, late);
+  assert.equal(late.done, 0);
 });

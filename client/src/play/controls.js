@@ -17,10 +17,10 @@ const KEYS = {
   KeyQ: 'behind',
 };
 const ONCE = { KeyC: 'camera', KeyR: 'reset', KeyH: 'honk', Escape: 'menu', KeyP: 'menu' };
-const PAD_ONCE = { 3: 'camera', 2: 'reset', 1: 'honk', 9: 'menu' };
+const PAD_ONCE = { 0: 'skip', 3: 'camera', 2: 'reset', 1: 'honk', 9: 'menu' };
 
 export class Controls {
-  /** act(name) is called once for camera, reset, honk and menu. */
+  /** act(name) is called once for camera, reset, honk, menu and skip (which only does something after the finish). */
   constructor(act) {
     this.act = act;
     this.down = new Set();
@@ -30,7 +30,14 @@ export class Controls {
     this.behind = false;
     this.off = false; // while a window is open
     this._onDown = (e) => {
-      if (e.target.closest?.('input, select, textarea, dialog') || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (
+        this.off ||
+        e.target.closest?.('input, select, textarea, dialog, .skip') ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey
+      )
+        return;
       const k = KEYS[e.code],
         o = ONCE[e.code];
       if (k || o) e.preventDefault();

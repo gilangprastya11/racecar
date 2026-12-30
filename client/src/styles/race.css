@@ -178,10 +178,6 @@
 .big.go {
   color: var(--amber);
 }
-.big.end {
-  top: 12%;
-  font-size: clamp(46px, 8vw, 116px);
-}
 @keyframes land {
   from {
     opacity: 0;
@@ -212,13 +208,6 @@
 .note.bad {
   background: var(--bad);
   color: #1b0603;
-}
-.finished .note {
-  top: 31%;
-}
-.finished .dial,
-.finished .touchpad {
-  display: none;
 }
 .menu-key {
   position: absolute;

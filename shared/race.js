@@ -14,7 +14,8 @@ const LATE = 40, // seconds the others get after the first person has finished
   LAST = 200, // seconds after the winner, whoever that is
   AWAY = 2.5, // then the autopilot takes the car of somebody who lost the connection
   FASTEST = 125, // metres a second
-  PATIENCE = 14; // seconds to wait for people whose device is still loading
+  PATIENCE = 14, // seconds to wait for people whose device is still loading
+  SHOW = 9; // seconds the race goes on after the last person has finished, before the result
 
 export class Race {
   /** entries: [{ id, name, car, paint, bot }] in the order of the grid. */
@@ -27,6 +28,8 @@ export class Race {
     this.events = [];
     this.said = 4;
     this.over = false;
+    this.showAt = null; // when the last person had finished; from then on the cars only drive on
+    this.skipped = new Set(); // people who want to see the result at once
     this.loading = new Set(wait ? entries.filter((e) => !e.bot).map((e) => e.id) : []);
     this.waited = 0;
     this.cars = new Map();
@@ -80,6 +83,10 @@ export class Race {
   /** This device has loaded everything. The countdown starts when all have. */
   ready(id) {
     this.loading.delete(id);
+  }
+  /** This person has seen enough after the finish. */
+  skip(id) {
+    if (this.showAt !== null && this.cars.has(id)) this.skipped.add(id);
   }
   /** Lost or found the connection. */
   setAway(id, away) {
@@ -180,6 +187,7 @@ export class Race {
     c.s = s;
     c.lat = lat;
     if (c.done || c.far < c.lap * length) return;
+    if (this.showAt !== null && !c.bot) return; // the time was up
     // over the line. c.lap counts the laps begun
     const v = Math.max(5, Math.abs(c.speed)),
       over = c.far - c.lap * length,
@@ -209,12 +217,14 @@ export class Race {
       waiting = people.filter((c) => !c.done && c.awayAt === null);
     const first = Math.min(...people.filter((c) => c.done).map((c) => c.done)),
       winner = Math.min(...done.map((c) => c.done));
-    if (
-      (people.length && !waiting.length && people.some((c) => c.done)) ||
-      this.t > first + LATE ||
-      this.t > winner + LAST ||
-      (!people.length && done.length === all.length)
-    ) {
+    const everybody = people.length ? !waiting.length && people.some((c) => c.done) : done.length === all.length;
+    if (this.showAt === null) {
+      if (!everybody && this.t <= first + LATE && this.t <= winner + LAST) return;
+      this.showAt = this.t;
+      this.events.push({ e: 'show' });
+    }
+    const here = people.filter((c) => c.awayAt === null);
+    if (this.t > this.showAt + SHOW || here.every((c) => this.skipped.has(c.id))) {
       this.over = true;
       this.events.push({ e: 'over' });
     }
@@ -248,6 +258,7 @@ export class Race {
       arena: this.arena.id,
       laps: this.laps,
       t: this.t,
+      show: this.showAt !== null,
       cars: [...this.cars.values()].map(
         ({ id, name, car, paint, bot, slot, lap, since, best, done, left, state, far }) => ({
           id,

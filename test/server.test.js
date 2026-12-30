@@ -115,6 +115,9 @@ test('somebody who drops out gets the same car back, and the race goes on withou
   room.race.cars.get(you).far = 1e5;
   room.race.cars.get(you).lap = 1;
   room.race._moved(room.race.cars.get(you), room.race.cars.get(you));
+  await pause(100);
+  assert.equal(room.race.over, false, 'the race stays on the screen after the finish');
+  again.send({ k: 'skip' });
   const { result } = await again.want('result');
   assert.equal(result.rows[0].id, you);
   again.send({ k: 'start' });

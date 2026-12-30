@@ -133,13 +133,17 @@ function act(name) {
   const { play } = T;
   if (!play || S.screen !== 'race') return;
   if (name === 'camera') prefs.camera = play.cam.next();
-  else if (name === 'reset') play.reset();
+  else if (name === 'skip') {
+    if (!play.finish?.everybody) return;
+    net.send({ k: 'skip' });
+    play.finish.skipped();
+  } else if (name === 'reset') play.reset();
   else if (name === 'honk') net.send({ k: 'honk' });
   else if (name === 'menu' && !$('dialog')) {
     controls.off = true;
     hold(true);
     raceMenu(() => {
-      controls.off = false;
+      controls.off = S.screen !== 'race';
       hold(false);
     });
   }
@@ -150,10 +154,17 @@ function route() {
   round++;
   early = null;
   loading(null);
+  $('dialog')?.close();
+  if (controls) controls.off = true; // the keys belong to the page now
+  music.back();
+  if (S.room.stage === 'podium' && S.result) {
+    // the race goes on behind the result
+    T.play?.roam();
+    sound.far(true);
+    return podium();
+  }
   stopPlay();
   sound.stop();
-  music.back();
-  if (S.room.stage === 'podium' && S.result) return podium();
   if (S.solo) return quit();
   prepare(S.room.cfg.arena).catch(() => {}); // be ready before the host starts
   return lobby();
@@ -167,6 +178,7 @@ export function quit() {
   $('dialog')?.close();
   $('.offline')?.remove();
   stopPlay();
+  if (controls) controls.off = true;
   sound.stop();
   music.back();
   Object.assign(S, { room: null, you: null, pin: '', result: null, solo: false });
@@ -177,6 +189,7 @@ export function quit() {
 }
 export function raceAlone(cfg) {
   S.solo = true;
+  S.screen = 'race'; // the result is left behind; its page would take the new room for the way home
   net.alone({ name: prefs.name || 'You', car: prefs.car, paint: JSON.parse(prefs.paints)[prefs.car] ?? 0, cfg });
 }
 

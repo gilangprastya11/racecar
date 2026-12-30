@@ -5,6 +5,7 @@ import './styles/base.css';
 import './styles/garage.css';
 import './styles/lobby.css';
 import './styles/race.css';
+import './styles/finish.css';
 import './styles/touch.css';
 import { Net } from './app/net.js';
 import { S, isTouch, paintFor, prefs } from './app/state.js';

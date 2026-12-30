@@ -1,0 +1,148 @@
+/* After the finish line: your place over the race, then the result, while the cars drive on. */
+.finished .hud :is(.top-left, .map-box, .dial, .touchpad) {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.4s,
+    visibility 0s 0.4s;
+}
+body.finished .hud .board {
+  top: var(--top);
+}
+.finished .hud::before {
+  width: 380px;
+  height: 240px;
+}
+.finished .note {
+  top: auto;
+  bottom: calc(var(--bottom) + 6px);
+}
+.finish-card {
+  position: absolute;
+  top: 13%;
+  left: 50%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 34px;
+  width: max-content;
+  max-width: 92vw;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.finish-card b {
+  flex: 0 0 100%;
+  font: italic 800 clamp(58px, 10vw, 148px) / 0.95 var(--wide);
+  font-stretch: 120%;
+  animation: arrive 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.finish-card span {
+  font: 650 clamp(22px, 2.4vw, 32px) var(--wide);
+  animation: rise 0.45s 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.finish-card small {
+  margin-right: 9px;
+  color: var(--paper);
+  font: 400 17px var(--wide);
+}
+.finish-card.gone {
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.btn.skip {
+  position: absolute;
+  right: var(--right);
+  bottom: var(--bottom);
+  min-width: 190px;
+  text-shadow: none;
+  animation: rise 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateX(-9vw) skewX(-8deg);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+/* the result over the race */
+.finished[data-screen='podium'] #ui::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 46%;
+  background: linear-gradient(transparent, rgb(8 9 12 / 0.72));
+  animation: rise 0.6s both;
+}
+.finished .winner {
+  text-shadow: 0 2px 14px rgb(0 0 0 / 0.6);
+  animation: rise 0.6s 0.15s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.finished .results {
+  animation: slide-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.finished .results tbody tr {
+  animation: rise 0.45s calc(0.22s + var(--n) * 0.07s) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(60px);
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .finished[data-screen='podium'] #ui::before {
+    position: fixed;
+    inset: 20dvh 0 0;
+    height: auto;
+    background: linear-gradient(transparent, rgb(8 9 12 / 0.78) 19dvh);
+  }
+  .finish-card {
+    top: calc(var(--top) + 136px);
+  }
+  .btn.skip {
+    left: var(--left);
+  }
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+      transform: translateY(60px);
+    }
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .results {
+    gap: 10px;
+    max-height: calc(100% - var(--top) - var(--bottom) - 40px);
+  }
+  .results td {
+    height: 32px;
+  }
+  .results td small {
+    display: inline;
+    margin-left: 8px;
+  }
+  .results td:nth-child(2) {
+    width: 99%;
+    max-width: 0; /* a long name ends in dots */
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .results td:nth-child(2) span {
+    display: inline;
+  }
+  .results td:nth-child(2) i {
+    vertical-align: -2px;
+  }
+  .results .btn {
+    min-height: 44px;
+    padding: 8px 6px;
+    white-space: nowrap;
+  }
+}
